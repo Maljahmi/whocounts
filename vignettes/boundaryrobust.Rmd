@@ -1,0 +1,234 @@
+---
+title: "Getting started with boundaryrobust"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Getting started with boundaryrobust}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+```
+
+A category such as "Middle Eastern or North African" has a contested border. The 2024 federal standard defines it with a list of examples, not a boundary, so researchers decide which origins count. A gap measured between the category and a reference group depends on that decision. `boundaryrobust` takes the groups whose membership is contested, switches each one in and out, and estimates the gap under every resulting definition.
+
+```{r}
+library(boundaryrobust)
+```
+
+## The example data
+
+`toy_survey` is a small simulated survey, and its numbers mean nothing. It has people in households (the clusters), strata, survey weights, and three survey years. An imaginary "Coastal" category has a core origin, Coast, and five contested origins. Each person can report two origins.
+
+```{r}
+head(toy_survey)
+```
+
+## Defining the groups
+
+`boundary_check()` needs one TRUE/FALSE column per contested group, a column for the core (people in the category under every definition), and a column for the reference group. `in_any()` flags people who report an origin in any of several columns.
+
+```{r}
+d <- toy_survey
+contested <- c("Delta", "Hills", "Islands", "Plains", "Steppe")
+for (g in contested) d[[g]] <- in_any(d, c("origin1", "origin2"), g)
+d$core <- in_any(d, c("origin1", "origin2"), "Coast")
+```
+
+Here the reference group is everyone who reports White race. People switched out of the category join the reference only if they report White race too, so the reference shrinks as the category grows. For a fixed reference, mark only people outside every group and the core.
+
+## Every definition at once
+
+Five contested groups give 2^5 = 32 definitions. The official definition here switches on Delta and Hills.
+
+```{r}
+res <- boundary_check(d, outcome = "logwage", groups = contested,
+                      official = c("Delta", "Hills"), reference = "white", core = "core",
+                      controls = ~ age + I(age^2) + female + educ, fe = "year",
+                      weights = "weight", strata = "stratum", cluster = "household",
+                      describe = ~ female, named = list(Narrow = character(0), Wide = contested),
+                      label = "Coastal")
+res
+```
+
+Each gap is the coefficient on category membership in a weighted regression with the controls and year fixed effects. The standard errors account for the strata and clusters, using the same estimator as `survey::svyglm()`.
+
+A 0/1 outcome, such as being employed, is fitted the same way, and the gap is then a linear probability difference: the difference in the share with the outcome, adjusted linearly for any controls.
+
+## Choosing the core, the official definition and the reference
+
+**The core** is whoever is in the category under every definition. If there is no natural core, leave `core = NULL`. The definition with every group switched off then has an empty category, so it is reported as not estimable.
+
+**The official definition** is the one the others are compared with, usually the one in the standard you follow or in earlier work. `official` lists the groups it switches on.
+
+**The groups** can be mutually exclusive, such as a single origin per person, so that each person is in at most one group. They can also overlap, such as several yes/no markers that one person can all answer yes to. A person is then in the category if any marker that is switched on applies, so switching one marker off moves only the people who have no other marker that is still on. Here are four overlapping markers, simulated:
+
+```{r}
+set.seed(2)
+n <- 3000
+m <- data.frame(ancestry = runif(n) < 0.15)
+m$language <- runif(n) < ifelse(m$ancestry, 0.50, 0.03)
+m$birthplace <- runif(n) < ifelse(m$ancestry, 0.40, 0.02)
+m$surname <- runif(n) < ifelse(m$ancestry, 0.60, 0.05)
+m$employed <- as.numeric(runif(n) < 0.70 - 0.08 * m$ancestry - 0.05 * m$language)
+markers <- c("ancestry", "language", "birthplace", "surname")
+
+over <- boundary_check(m, outcome = "employed", groups = markers,
+                       official = c("ancestry", "birthplace"), fixed_reference = TRUE,
+                       label = "marked", verbose = FALSE)
+over
+head(as.data.frame(over)[, c("code", markers, "gap", "se", "n_category", "n_reference")])
+```
+
+There is no core, so the first row, with every marker off, has no gap. The outcome is 0/1, so each gap is a difference in the employed share.
+
+**The reference.** `reference` names a column that marks who can be in the comparison group. Left at `NULL`, as here, it means everyone who is not in the category, the same as a column that is `TRUE` on every row. With `fixed_reference = FALSE` (the default), people who are switched out of the category then join the reference, so the comparison group changes with the definition. With `fixed_reference = TRUE`, anyone in any contested group, or the core, is never in the reference. Here that leaves the people with no marker, the same under every definition, and someone whose only markers are switched off leaves the sample. Use a fixed reference when you want differences between definitions to come from the category alone.
+
+## Reading the summary
+
+```{r}
+summary(res, scale = 100)
+```
+
+The summary answers four questions:
+
+- **How far does the gap move?** The range over all definitions.
+- **Does the result survive?** How many definitions agree with the official one on sign and significance, and the smallest change to the border that moves the gap by more than sampling noise, measured both in people moved and in border decisions. A definition can cross the significance line without its gap differing from the official one, so the summary counts the first and tests the second.
+- **Is the movement more than noise?** The joint band and the test of whether any definition differs from the official one. Both account for testing every definition at once.
+- **Which groups matter?** The average change in the gap from including each group.
+
+The joint band is not needed to say the gap has the same sign under every definition. If each definition's own test rejects with that sign, the claim holds with no correction for the number of definitions (an intersection-union test). The band is for statements about the values themselves, such as a range that holds for every definition at once.
+
+## The specification curve
+
+```{r, fig.height = 5.5}
+plot(res, scale = 100)
+```
+
+Every definition's gap is sorted from lowest to highest. The dark bars are pointwise 95% intervals; the light bars are the joint band, which covers every definition at once with 95% probability. The squares below mark which groups each definition switches on.
+
+## Comparing definitions
+
+Two definitions share most of their people, so their gaps are strongly correlated. The standard error of their difference is much smaller than if they were independent.
+
+```{r}
+contrast(res, to = list("Wide", c("Delta", "Hills", "Islands")))
+```
+
+`confint()` returns the joint band for every definition, and `vcov()` the full covariance.
+
+```{r}
+head(confint(res))
+```
+
+## Why the gap moves
+
+`decompose_change()` splits the change between two definitions by group (each group's Shapley share, which add up to the change) and by side (redrawing the category versus redrawing the reference).
+
+```{r}
+print(decompose_change(res, to = "Wide"), scale = 100, digits = 2)
+```
+
+## The pieces behind every definition
+
+With controls, a definition's gap is a regression coefficient, which blends the gaps of the groups it includes with weights that are not their population shares. `group_gaps()` shows the pieces: each group's own gap against the same reference, the reference rows that belong to no group.
+
+```{r}
+group_gaps(res)
+```
+
+## How far the border must move
+
+`breakdown()` reports the smallest change to the border that moves the gap by more than sampling noise, allowing for having searched every definition. It returns `NULL`, with a message, when no definition does. `breakdown(criterion = "significance")` instead reports the smallest change that flips significance, which can turn on a t statistic moving from 1.97 to 1.95. `breakdown_frontier()` asks a question that does not depend on a threshold: how few people must be reclassified to shrink the gap to a given share of its official size, or to grow it to a given multiple?
+
+```{r}
+breakdown_frontier(res, ratios = c(0, 0.5, 1.5, 2))
+breakdown(res)
+```
+
+## Size and makeup
+
+The results table also records the weighted size of the category under every definition, and the means of the variables in `describe`.
+
+```{r}
+head(res$results[, c("code", "change", "pop_category", "mean_female")])
+```
+
+## Tables for a paper
+
+`definition_table()` gives the official and named definitions, or every one with `which = "all"`, with the gap, its standard error, the pointwise 95% interval, and the people moved as a percentage of the official category.
+
+```{r}
+definition_table(res, scale = 100)
+cat(definition_table(res, scale = 100, format = "markdown"), sep = "\n")
+```
+
+`format = "latex"` gives a `tabular` environment in the same way.
+
+`tidy_boundary()` returns one row per definition under the column names the 'broom' package uses, and `glance_boundary()` the headline numbers in one row. With 'generics' or 'broom' loaded, `tidy()` and `glance()` do the same.
+
+```{r}
+head(tidy_boundary(res))
+glance_boundary(res)
+```
+
+## A category defined by a cutoff
+
+Some categories are a line on a continuous variable: income below 100, 125 or 150 percent of a poverty line, or age 55, 60 or 65 and over. Here is a simulated ratio of income to the poverty line, with an employment indicator that rises with it.
+
+```{r}
+set.seed(12)
+n <- 4000
+households <- data.frame(ratio = rexp(n, 0.5))
+households$employed <- rbinom(n, 1, plogis(-0.2 + 0.8 * pmin(households$ratio, 3)))
+bands <- cut_groups(households$ratio, breaks = c(0, 1, 1.25, 1.5), labels = c("below100", "from100", "from125"))
+households <- cbind(households, bands)
+colSums(bands)
+```
+
+`cut_groups()` makes one column per band, from the core outward; every band includes its lower end and not its upper one. The first band is in the category under all three cutoffs, so it is the core. The other two are the contested groups.
+
+```{r}
+all4 <- boundary_check(households, "employed", groups = c("from100", "from125"), official = character(0),
+                       core = "below100", label = "poor", verbose = FALSE)
+cutoffs <- keep_definitions(all4, nested_definitions(c("from100", "from125")))
+summary(cutoffs, scale = 100)
+definition_table(cutoffs, "all", scale = 100, digits = 1)
+```
+
+Two contested bands give four combinations, but one of them, "below 100 percent, plus 125 to 150", is not a cutoff. `nested_definitions()` lists the three that are, and `keep_definitions()` keeps those: the joint band and the border test now allow for searching three definitions. The reference is everyone above the cutoff, so people in a band that is switched off join it.
+
+What needs every combination stops on the restricted result: `group_influence()` and `average_gap()`, and `decompose_change()` when a definition in between was left out. Choose the cutoffs before looking at the gaps.
+
+## Replicate weights
+
+Surveys such as the American Community Survey publish replicate weights. Pass their column names to `repweights` instead of `strata` and `cluster`. Here the `survey` package makes bootstrap replicate weights for the toy survey.
+
+```{r, eval = requireNamespace("survey", quietly = TRUE)}
+des <- survey::svydesign(ids = ~household, strata = ~stratum, weights = ~weight, data = d)
+set.seed(1)
+rd <- survey::as.svrepdesign(des, type = "bootstrap", replicates = 50)
+rw <- weights(rd, "analysis")
+for (j in seq_len(ncol(rw))) d[[paste0("rw", j)]] <- rw[, j]
+
+rep_res <- boundary_check(d, outcome = "logwage", groups = contested,
+                          official = c("Delta", "Hills"), reference = "white", core = "core",
+                          controls = ~ age + I(age^2) + female + educ, fe = "year",
+                          weights = "weight", repweights = paste0("rw", 1:50),
+                          rep_type = "bootstrap", rep_mse = FALSE, label = "Coastal",
+                          verbose = FALSE)
+rep_res
+```
+
+For the ACS's 80 successive-difference weights, use `rep_type = "sdr"`.
+
+## Speed
+
+The rows are read once into totals by cell, and each definition's regression is solved from those totals. One more pass over the rows gives every standard error and the covariance across definitions. On an ACS extract with 702,015 rows and 1.2 million clusters, all 512 definitions of a nine-group border, with seven controls and year fixed effects, run in about two minutes on a laptop, including the covariance across all 512 definitions.
+
+## Cautions
+
+- 2^K definitions are 2^K tests. Report the whole range or the joint band, not the definition you prefer.
+- The groups are blocks you define. Splitting a block doubles the number of definitions.
+- A gap between categories describes a difference; it is not by itself evidence of discrimination.

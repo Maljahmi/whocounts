@@ -1,0 +1,4 @@
+"scenario","sims","pointwise","joint","border","difference","signif"
+"large, balanced groups (1,500 households)",1000,0.959,0.956,0.058,0.058,0.003
+"small sample (300 households)",1000,0.965,0.953,0.048,0.049,0.538
+"one tiny group (about 10 people)",1000,0.947,0.946,0.055,0.055,0.174

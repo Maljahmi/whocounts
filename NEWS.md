@@ -1,0 +1,71 @@
+# boundaryrobust 0.6.0
+
+- With replicate weights the default degrees of freedom are now the rank of the replicate-weight matrix minus 1, as in `survey::degf()`, not replicates minus 1. This widens intervals for bootstrap and similar replicates built from few clusters; nothing changes when the rank equals the number of replicates (the 80 weights of `acs_disability` give 79, as before). Estimates and standard errors do not change. `df` still overrides. In the simulation's 20-cluster bootstrap designs, joint coverage rose from 88.0-92.0% to 91.8-94.0% and the border test's size fell from 7.2-12.8% to 3.4-7.2%.
+- New `border_fragility()`: the smallest share of the official category whose reclassification moves the gap by more than sampling noise. `glance_boundary()` gains a `fragility` column and `summary()` a line.
+- New `average_gap()`: the gap averaged over definitions, weighted by each group's probability of belonging, with its standard error from the joint covariance.
+- New `range_ci()`: intervals for the smallest and largest gap over all definitions, from the joint band; valid whenever the band covers, and conservative.
+- For categories defined by a cutoff: `cut_groups()` cuts a continuous variable into bands, `nested_definitions()` lists the nested definitions, and `keep_definitions()` restricts a result to chosen definitions, recomputing the joint band and border test. On a restricted result `group_influence()` and `average_gap()` stop, and `decompose_change()` stops unless every definition in between is kept. The main vignette has a worked section.
+- New `validation/cross_field.md` and an "On real data" section in the README: the check on seven borders (disability, diabetes, obesity cutoff, poverty line, unemployment definitions, American Indian and Alaska Native, Hispanic origin) in public-domain Census and CDC data. The unemployment row's standard errors are approximate.
+- New GitHub workflows (R CMD check, pkgdown), `_pkgdown.yml`, `CONTRIBUTING.md` and a bug report template. None is part of the built package.
+
+# boundaryrobust 0.5.0
+
+No estimate, standard error, degrees of freedom, or joint band changed for existing calls.
+
+- New argument `design` in `boundary_check()`: a design from `survey::svydesign()`, `survey::svrepdesign()`, or `survey::as.svrepdesign()`, in place of the weight, strata, cluster, and replicate arguments. `data` may then be left out. Finite population corrections, two-phase designs, calibrated linearization designs, and subsets that lost sampled clusters are errors. Only the first stage of a multistage design is used, with a message.
+- New vignette, `vignette("overlapping-markers")`: a worked example with overlapping yes/no markers, no core, a 0/1 outcome, a fixed reference, and replicate weights.
+- New simulation study over 48 designs (`validation/simulate_study.R`, `validation/simulation_study.md`).
+- The README's "Related work" section names speccurvieR.
+- New dataset `acs_disability` (ACS 2024 1-year public-use microdata, Maine, civilians aged 25 to 61, with all 80 replicate weights) and vignette `vignette("disability")`: the employment gap under all 64 definitions of disability from the six ACS questions. Built and checked by `data-raw/acs_disability.R`.
+- The overlapping-markers vignette is shorter and points to the disability one.
+
+# boundaryrobust 0.4.0
+
+Usability and positioning. No estimator, standard error, degrees of freedom, or joint band changed.
+
+- `reference` now defaults to `NULL`: everyone who is not in the category, the same as a column that is `TRUE` on every row.
+- New functions `tidy_boundary()` and `glance_boundary()`: one row per definition, and one row of headline numbers. `tidy()` and `glance()` from 'generics' or 'broom' work on `boundary_check` objects. 'generics' is suggested, not required.
+- New function `definition_table()`: the official and named definitions, or all, as a data frame, markdown, or LaTeX.
+- `plot()` gains `group_labels`, display labels for the groups in the grid, and `caption`, which can drop the line under the title.
+- The vignette says how to choose the core, the official definition, the groups, and the reference, and shows the tables.
+- The README has a "Related work" section and a timing against a loop of `survey::svyglm()` (`validation/benchmark_svyglm.R`).
+- New `citation("boundaryrobust")` entry.
+- The README figure was redrawn with the current `plot()`.
+
+# boundaryrobust 0.3.2
+
+Fixes from a second review.
+
+- Degrees of freedom now depend on where the category sits. Before, every definition used clusters minus strata, so a category found in a few clusters got intervals that were too narrow (about 89% coverage for a nominal 95% in `validation/simulate_concentrated.R`, 94% now). With linearization each definition has its own degrees of freedom, in the new `df` column: the clusters that hold the category, or the reference if fewer, counted by stratum. `confint()`, `contrast()`, `group_gaps()`, the joint band, and the border test use them. Setting `df` still fixes one number for everything. See "Degrees of freedom" in `?boundary_check`.
+- A definition given as groups with a group repeated, such as `contrast(res, to = c("A", "A"))`, resolved to a different definition. Repeats are now ignored.
+- `confint(parm = c("A", "B"))` read a vector of group names as two one-group definitions, while `contrast()` read it as one definition. `confint()` now takes definitions by their groups only in a list, `list(c("A", "B"))`, and stops on bare group names.
+- Integer outcome and weight columns overflowed in the weighted sums and gave missing gaps. They are converted to doubles.
+- Replicate weights given with neither `rep_type` nor `rep_scale` still default to `"sdr"`, now with a message, because the wrong type gives wrong standard errors. New `rep_type = "fay"` with `rep_rho`.
+- `summary()` and `breakdown()` now use the same criterion. `summary()` reports the smallest change that moves the gap by more than sampling noise, and separately how many definitions agree with the official one on sign and significance. It also says whether the reference group is fixed. `breakdown()` gives a message when it returns `NULL`.
+- A design with no degrees of freedom (every stratum one cluster) stops with an error that says so. Duplicated `repweights`, duplicated column names in `data`, and a group column that is also the `reference` or `core` column are errors.
+- A group that holds every row no longer sets off the "fast estimates differ from a direct refit" warning.
+- New `coef()` method: the gaps, named by definition code.
+- The validation scripts take their data paths from `CES_PATH` and `MENA_ACS_PATH`.
+
+# boundaryrobust 0.3.1
+
+- The joint band, the test of whether the border matters, and the joint band in `group_gaps()` now use the design degrees of freedom (a multivariate t). Before, they used the normal distribution, so with few clusters the joint band could be narrower than a pointwise interval. With `df = Inf` nothing changes.
+- `boundary_check()` stops when replicate weights are given without `weights`. Before, the full-sample gap was unweighted while the replicates were weighted.
+- `boundary_check()` stops when `controls` gives NaN or Inf, for example `log()` of zero. Before, such a control could be dropped silently or the gap could fail.
+- `breakdown()` now tests differences from the official gap by default (`criterion = "difference"`) when the covariance across definitions was estimated, and falls back to `"significance"` with a message otherwise. `summary()` still reports the significance version, next to the test of whether the border matters.
+
+# boundaryrobust 0.3.0
+
+- `boundary_check()` no longer stops on negative replicate weights, which the ACS has. The built-in direct refit now solves the normal equations when a replicate weight is negative. Negative replicate weights are used with their sign.
+- `boundary_check()` warns when a definition cannot be solved under some replicate weight, instead of returning a missing standard error silently.
+- New argument `fixed_reference`: the reference is the same rows under every definition.
+- New argument `df`: confidence intervals and tests use a t distribution with the design degrees of freedom (clusters minus strata, or replicates minus one). Use `df = Inf` for the normal critical values of 0.2.0.
+- New function `group_gaps()`: each group's own gap against the fixed reference, with a joint band. `summary()` prints these gaps.
+- New function `breakdown_frontier()`: the least reclassification that moves the gap to a given multiple of its official size.
+- `breakdown()` gains `criterion = "difference"`, which tests each definition's difference from the official gap, allowing for the search over definitions. The default is unchanged.
+- The documentation says what the gap averages when there are controls.
+- `validation/simulate_coverage.R` checks the coverage of the intervals and the size of the border test by simulation.
+
+# boundaryrobust 0.2.0
+
+- First version used for the ACS study: all definitions, design-based standard errors, the joint band, `contrast()`, `decompose_change()`, `breakdown()`, and `group_influence()`.

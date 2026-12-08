@@ -1,0 +1,13 @@
+.Rproj.user
+.Rhistory
+.RData
+.Ruserdata
+.Renviron
+*.Rcheck/
+*.tar.gz
+.DS_Store
+inst/doc
+/doc/
+/Meta/
+validation/run_log.txt
+validation/backup_*.zip

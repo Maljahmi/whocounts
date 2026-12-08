@@ -1,0 +1,33 @@
+Package: boundaryrobust
+Title: Gaps Under Every Way of Drawing a Category's Border
+Version: 0.6.0
+Authors@R:
+    person("Mohamed", "Aljahmi", email = "maljahmi00@gmail.com",
+           role = c("aut", "cre"))
+Description: When a population category has a contested border (which
+    origins count as Middle Eastern or North African, as Hispanic, or as
+    Asian), a gap measured between that category and a reference group
+    depends on where the border is drawn. Given K contested groups, the
+    package estimates the gap under all 2^K in-or-out definitions as a
+    weighted least-squares coefficient, with optional controls and fixed
+    effects, and with design-based standard errors for stratified,
+    clustered samples (the linearization estimator of the 'survey'
+    package) or for replicate weights. The rows are read once, so hundreds
+    of definitions take seconds to minutes. It reports the range of
+    estimates, a simultaneous confidence band over all definitions, the
+    smallest change to the border that moves the gap by more than sampling
+    noise, how much each
+    group moves the gap, and how the category's size and makeup change.
+License: MIT + file LICENSE
+URL: https://github.com/Maljahmi/boundaryrobust
+BugReports: https://github.com/Maljahmi/boundaryrobust/issues
+Encoding: UTF-8
+Depends: R (>= 4.0.0)
+Imports: graphics, grDevices, stats
+Suggests: generics, knitr, rmarkdown, survey, testthat (>= 3.0.0)
+VignetteBuilder: knitr
+Config/testthat/edition: 3
+Roxygen: list(markdown = TRUE)
+LazyData: true
+LazyDataCompression: xz
+Config/roxygen2/version: 8.1.0

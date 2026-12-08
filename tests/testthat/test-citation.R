@@ -1,0 +1,11 @@
+test_that("citation() names the author, year, version, and URL", {
+  file <- system.file("CITATION", package = "boundaryrobust")
+  expect_true(nzchar(file))
+  desc <- as.list(read.dcf(system.file("DESCRIPTION", package = "boundaryrobust"))[1, ])
+  cit <- utils::readCitationFile(file, meta = desc)
+  text <- paste(format(cit, style = "text"), collapse = " ")
+  expect_match(text, "Aljahmi")
+  expect_match(text, "2026")
+  expect_match(text, paste("version", desc$Version), fixed = TRUE)
+  expect_equal(cit$url, desc$URL)
+})

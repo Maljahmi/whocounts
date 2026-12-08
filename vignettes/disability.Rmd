@@ -1,0 +1,107 @@
+---
+title: "Disability and employment: which difficulties count?"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Disability and employment: which difficulties count?}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5.5)
+```
+
+```{r}
+library(boundaryrobust)
+```
+
+The American Community Survey (ACS) asks about six kinds of difficulty: hearing, vision, cognitive, ambulatory, self-care, and independent living. The Census Bureau's standard definition counts a person as having a disability if any answer is yes. Other work counts only some of them. How much does the employment gap depend on that choice?
+
+`acs_disability` holds civilians aged 25 to 61, not in institutions, from the ACS 2024 1-year public-use file for Maine. **It is one state and one year, for illustration.** A gap here is a description of a difference in employment, not an estimate of what disability causes.
+
+```{r}
+head(acs_disability[, 1:11])
+six <- c("hearing", "vision", "cognitive", "ambulatory", "selfcare", "independent")
+colSums(acs_disability[six])
+table(difficulties = rowSums(acs_disability[six]))
+```
+
+## Every definition
+
+The six questions give 64 definitions. There is no core: no one counts as having a disability under every definition. The official definition switches all six on. The reference is fixed at people with no difficulty of any kind, so every definition is compared with the same people, and a person whose only difficulties are switched off leaves the sample. The models adjust for age, sex, and education, and the standard errors use the 80 replicate weights.
+
+```{r}
+res <- boundary_check(acs_disability, outcome = "employed", groups = six, official = six,
+                      fixed_reference = TRUE, controls = ~ age + I(age^2) + sex + educ,
+                      weights = "PWGTP", repweights = paste0("PWGTP", 1:80), rep_type = "sdr",
+                      named = list(Sensory = c("hearing", "vision"),
+                                   Physical = c("ambulatory", "selfcare"),
+                                   Cognitive = "cognitive",
+                                   `No hearing` = setdiff(six, "hearing")),
+                      label = "disability", verbose = FALSE)
+summary(res, scale = 100)
+```
+
+The outcome is 0/1, so each gap is a linear probability difference. With `scale = 100` it reads in percentage points. The definition with every question off has an empty category and is not estimable.
+
+## The curve
+
+```{r, fig.width = 8.5}
+labels <- c(hearing = "Hearing", vision = "Vision", cognitive = "Cognitive",
+            ambulatory = "Ambulatory", selfcare = "Self-care", independent = "Independent living")
+plot(res, scale = 100, ylab = "Employment gap, percentage points", group_labels = labels)
+```
+
+## Named definitions
+
+The official definition is the ACS standard.
+
+```{r}
+definition_table(res, scale = 100, digits = 1)
+```
+
+## Each difficulty on its own
+
+Each row is everyone with that difficulty, whatever else they report, against people with none. People with two difficulties count in both rows.
+
+```{r}
+group_gaps(res)
+```
+
+## How far the definition must move
+
+```{r}
+breakdown_frontier(res, ratios = c(0.5, 0.75, 1.25, 1.5))
+breakdown(res)
+```
+
+`breakdown()` returns the smallest change from the official definition whose gap differs by more than sampling noise, allowing for having searched all the definitions.
+
+Three summaries of the same search:
+
+```{r}
+frag <- border_fragility(res)
+frag
+avg <- average_gap(res)          # every definition weighted equally
+avg
+ends <- range_ci(res)
+ends
+```
+
+`border_fragility()` is the smallest reclassification, as a share of the official category, that moves the gap by more than sampling noise; it depends on the six questions offered. `average_gap()` weights each definition by the chance that each difficulty counts, here one half each; the probabilities are the reader's, not estimated. `range_ci()` gives intervals for the smallest and the largest gap that allow for having searched for them. These three are on the 0/1 scale: multiply by 100.
+
+## What a paper would report
+
+```{r, include = FALSE}
+g <- glance_boundary(res)
+tab <- definition_table(res, scale = 100, digits = 1)
+o <- lapply(tab[1, c("gap", "low", "high")], formatC, format = "f", digits = 1)
+f <- function(x) formatC(100 * x, format = "f", digits = 1)
+n_est <- sum(!is.na(res$results$gap))
+n_below <- sum(confint(res)$high < 0, na.rm = TRUE)
+p_text <- if (g$border.p.value < 0.001) "p < 0.001" else sprintf("p = %.3f", g$border.p.value)
+```
+
+> Among civilians aged 25 to 61 in Maine in 2024, outside institutions, the employment rate of people with any of the six ACS difficulties differs from that of people with none by `r o$gap` percentage points, adjusting for age, sex, and education (95% interval `r o$low` to `r o$high`). Across the `r n_est` definitions that can be estimated, the gap ranges from `r f(g$gap.min)` to `r f(g$gap.max)` points, and the joint 95% band lies below zero for `r n_below` of them. The test of whether any definition differs from the ACS standard gives `r p_text`. The comparison group is people with no reported difficulty under every definition.
+
+A paper would report the whole range, or the joint band, next to the standard definition, and say why that definition was chosen. It would not read these gaps as the effect of disability on work: health, work history, and the reasons people report a difficulty are not held fixed, and the answers are self-reported.

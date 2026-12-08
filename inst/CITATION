@@ -1,0 +1,10 @@
+citHeader("To cite boundaryrobust in publications use:")
+
+bibentry(
+  bibtype = "Manual",
+  title = paste("boundaryrobust:", meta$Title),
+  author = person("Mohamed", "Aljahmi"),
+  year = "2026",
+  note = paste("R package version", meta$Version),
+  url = meta$URL
+)

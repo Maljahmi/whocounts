@@ -1,0 +1,104 @@
+---
+title: "A worked example: overlapping markers"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{A worked example: overlapping markers}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+```
+
+```{r}
+library(boundaryrobust)
+```
+
+Everything here is simulated. The data describe no real survey and no real people, and the numbers mean nothing. For the same steps on real data, see `vignette("disability", package = "boundaryrobust")`.
+
+## The question
+
+A survey asks four yes/no questions that could each mark someone as belonging to a group: ancestry, language spoken at home, place of birth, and surname. A person can answer yes to several. Is the employment rate of the marked group different from that of people with no marker, and does the answer depend on which questions count?
+
+## The data
+
+The code draws 2,000 households in 20 strata. The markers go together: someone with the ancestry marker is more likely to have the others.
+
+```{r}
+set.seed(41)
+n_households <- 2000
+household <- rep(seq_len(n_households), sample(1:4, n_households, replace = TRUE))
+n <- length(household)
+stratum <- (household - 1) %/% 100 + 1
+
+d <- data.frame(weight = runif(n, 50, 150))
+d$ancestry <- runif(n) < 0.12
+d$language <- runif(n) < ifelse(d$ancestry, 0.55, 0.03)
+d$birthplace <- runif(n) < ifelse(d$ancestry, 0.40, 0.03)
+d$surname <- runif(n) < ifelse(d$ancestry, 0.60, 0.04)
+shared <- rnorm(n_households, 0, 0.08)[household]          # households resemble each other
+chance <- 0.72 - 0.03 * d$ancestry - 0.12 * d$language - 0.04 * d$birthplace + shared
+d$employed <- as.numeric(runif(n) < chance)
+markers <- c("ancestry", "language", "birthplace", "surname")
+colSums(d[markers])
+table(markers_per_person = rowSums(d[markers]))
+```
+
+## Replicate weights
+
+Many public surveys give replicate weights instead of strata and clusters. Here they are made by resampling households within strata (a stratified bootstrap), 200 times. With a real survey, use the weights it publishes and the matching `rep_type`.
+
+```{r}
+R <- 200
+times_drawn <- replicate(R, unlist(lapply(1:20, function(h) tabulate(sample.int(100, 99, TRUE), 100) * 100 / 99)))
+for (r in seq_len(R)) d[[paste0("rep", r)]] <- d$weight * times_drawn[household, r]
+```
+
+If you already have a design object from the 'survey' package, pass it as `design =` instead of naming the weight columns.
+
+## The call
+
+There is no core: no one is in the group under every definition. The official definition here counts ancestry or birthplace. The reference is fixed at people with no marker, so every definition is compared with the same people. A person whose only markers are switched off leaves the sample.
+
+```{r}
+res <- boundary_check(d, outcome = "employed", groups = markers,
+                      official = c("ancestry", "birthplace"), fixed_reference = TRUE,
+                      weights = "weight", repweights = paste0("rep", 1:R), rep_type = "bootstrap",
+                      named = list(`Any marker` = markers, `Ancestry only` = "ancestry",
+                                   `Language only` = "language"),
+                      label = "marked", verbose = FALSE)
+res
+```
+
+The outcome is 0/1, so each gap is a difference in the employed share. Multiplying by 100 gives percentage points.
+
+## Summary
+
+```{r}
+summary(res, scale = 100)
+```
+
+With no core, the definition with every marker off has an empty category. It is listed as not estimable.
+
+## The curve
+
+```{r, fig.height = 5}
+plot(res, scale = 100, ylab = "Gap in percentage points",
+     group_labels = c(ancestry = "Ancestry", language = "Language at home",
+                      birthplace = "Born abroad", surname = "Surname"))
+```
+
+## The table
+
+```{r}
+definition_table(res, scale = 100, digits = 1)
+```
+
+For a paper, add `format = "latex"` or `format = "markdown"`.
+
+## More
+
+For `group_gaps()`, `breakdown_frontier()` and what a paper would report, worked through on real survey data with the same structure (no core, a 0/1 outcome, a fixed reference and replicate weights), see `vignette("disability", package = "boundaryrobust")`.
+
+Report the whole range or the joint band, not the definition that gives the answer you prefer. A gap describes a difference between two sets of people; it does not say why they differ.

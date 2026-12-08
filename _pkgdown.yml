@@ -1,0 +1,53 @@
+url: https://maljahmi.github.io/boundaryrobust/
+
+template:
+  bootstrap: 5
+
+reference:
+- title: Estimate every definition
+  contents:
+  - boundary_check
+  - in_any
+- title: Report the results
+  contents:
+  - summary.boundary_check
+  - plot.boundary_check
+  - definition_table
+  - tidy_boundary
+  - confint.boundary_check
+  - vcov.boundary_check
+- title: Compare definitions
+  contents:
+  - contrast
+  - decompose_change
+  - group_gaps
+  - group_influence
+- title: How far must the border move
+  contents:
+  - breakdown
+  - breakdown_frontier
+  - border_fragility
+- title: Summaries over all definitions
+  contents:
+  - average_gap
+  - range_ci
+- title: Categories defined by a cutoff
+  contents:
+  - cut_groups
+  - nested_definitions
+  - keep_definitions
+- title: Data
+  contents:
+  - toy_survey
+  - acs_disability
+- title: Package
+  contents:
+  - boundaryrobust-package
+
+articles:
+- title: Vignettes
+  navbar: ~
+  contents:
+  - boundaryrobust
+  - disability
+  - overlapping-markers

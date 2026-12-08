@@ -1,0 +1,11 @@
+^data-raw$
+^validation$
+^.*\.Rproj$
+^\.Rproj\.user$
+^\.github$
+^\.gitignore$
+^\.gitattributes$
+^_pkgdown\.yml$
+^pkgdown$
+^docs$
+^CONTRIBUTING\.md$
