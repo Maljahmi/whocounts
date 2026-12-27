@@ -1,7 +1,7 @@
 test_that("citation() names the author, year, version, and URL", {
-  file <- system.file("CITATION", package = "boundaryrobust")
+  file <- system.file("CITATION", package = "whocounts")
   expect_true(nzchar(file))
-  desc <- as.list(read.dcf(system.file("DESCRIPTION", package = "boundaryrobust"))[1, ])
+  desc <- as.list(read.dcf(system.file("DESCRIPTION", package = "whocounts"))[1, ])
   cit <- utils::readCitationFile(file, meta = desc)
   text <- paste(format(cit, style = "text"), collapse = " ")
   expect_match(text, "Aljahmi")

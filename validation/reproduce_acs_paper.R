@@ -12,7 +12,7 @@ PAPER <- Sys.getenv("MENA_ACS_PATH")   # the paper folder (mena-acs-boundaries)
 if (!nzchar(PAPER) || !dir.exists(PAPER))
   stop("Set MENA_ACS_PATH to the paper folder, for example Sys.setenv(MENA_ACS_PATH = \"path/to/mena-acs-boundaries\").")
 OUT <- "validation/acs_reproduction.md"
-library(boundaryrobust)
+library(whocounts)
 
 ## ---- the paper's data and groups (copied from its R/22_boundary.R) ----
 here <- setwd(PAPER)
@@ -93,8 +93,8 @@ tab <- rbind(
   c("Run time, with the covariance across all 512 definitions", sprintf("%.0f s", raw$seconds), sprintf("%.0f s", set1$seconds)))
 md <- c("# Reproducing the ACS paper's boundary check",
         "",
-        sprintf("Run %s with boundaryrobust %s, against `output/T12_boundary_definitions.csv` in the paper folder (written %s by `R/22_boundary.R`).",
-                format(Sys.Date()), packageVersion("boundaryrobust"), format(paper_time, "%Y-%m-%d %H:%M")),
+        sprintf("Run %s with whocounts %s, against `output/T12_boundary_definitions.csv` in the paper folder (written %s by `R/22_boundary.R`).",
+                format(Sys.Date()), packageVersion("whocounts"), format(paper_time, "%Y-%m-%d %H:%M")),
         "",
         sprintf("%s rows in the estimation sample, %s clusters in %s strata, 512 definitions.",
                 format(raw$spec$n, big.mark = ","), format(raw$spec$n_clusters, big.mark = ","), format(raw$spec$n_strata, big.mark = ",")),

@@ -12,7 +12,7 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height
 ```
 
 ```{r}
-library(boundaryrobust)
+library(whocounts)
 ```
 
 The American Community Survey (ACS) asks about six kinds of difficulty: hearing, vision, cognitive, ambulatory, self-care, and independent living. The Census Bureau's standard definition counts a person as having a disability if any answer is yes. Other work counts only some of them. How much does the employment gap depend on that choice?
@@ -105,3 +105,16 @@ p_text <- if (g$border.p.value < 0.001) "p < 0.001" else sprintf("p = %.3f", g$b
 > Among civilians aged 25 to 61 in Maine in 2024, outside institutions, the employment rate of people with any of the six ACS difficulties differs from that of people with none by `r o$gap` percentage points, adjusting for age, sex, and education (95% interval `r o$low` to `r o$high`). Across the `r n_est` definitions that can be estimated, the gap ranges from `r f(g$gap.min)` to `r f(g$gap.max)` points, and the joint 95% band lies below zero for `r n_below` of them. The test of whether any definition differs from the ACS standard gives `r p_text`. The comparison group is people with no reported difficulty under every definition.
 
 A paper would report the whole range, or the joint band, next to the standard definition, and say why that definition was chosen. It would not read these gaps as the effect of disability on work: health, work history, and the reasons people report a difficulty are not held fixed, and the answers are self-reported.
+
+
+## For your methods section
+
+A methods section needs these facts. Fill in each from your own `boundary_check()` result; the checklist is not template prose. `border_report(res)` states most of them in plain sentences, with the numbers.
+
+- **Official definition and its source.** Which groups the official definition switches on, and the agency or paper that sets it. Here: all six questions, the Census Bureau's standard.
+- **Contested groups and why those.** The groups you switched in and out, and the reason each is contested. Here: the six difficulty questions, which other work counts in part.
+- **Reference group.** Who the category is compared with, and whether it is fixed (`fixed_reference = TRUE`) or changes with the definition. Here: people with no difficulty, fixed.
+- **Number of definitions.** How many were estimated and how many could not be (`2^K`, minus empty ones). Here: 64, of which 63 can be estimated.
+- **Joint band or range.** The range of the gap over all definitions, and the joint band or `range_ci()` intervals that allow for the search. Report the official gap beside them, and the border test's p value.
+- **Fragility.** The smallest share of the official category whose reclassification moves the gap by more than sampling noise (`border_fragility()`), and which change it is.
+- **Design and controls.** The weights, strata and clusters, or replicate weights, and the controls. Here: 80 successive-difference replicate weights; age, age squared, sex and education.

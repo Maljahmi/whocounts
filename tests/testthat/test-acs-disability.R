@@ -1,4 +1,4 @@
-acs <- boundaryrobust::acs_disability
+acs <- whocounts::acs_disability
 six <- c("hearing", "vision", "cognitive", "ambulatory", "selfcare", "independent")
 reps <- paste0("PWGTP", 1:80)
 

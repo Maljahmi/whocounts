@@ -1,4 +1,4 @@
-# Simulation check of the inference in boundaryrobust.
+# Simulation check of the inference in whocounts.
 # Every definition has the same true gap (0.3), so the truth is known:
 #   pointwise  = share of samples whose official 95% interval covers 0.3 (target 0.95)
 #   joint      = share whose joint band covers 0.3 for all 16 definitions at once (target 0.95)
@@ -7,7 +7,7 @@
 #   signif     = share where breakdown(criterion = "significance") finds one (no target; shown for contrast)
 # Run: Rscript validation/simulate_coverage.R [n_sims]
 
-library(boundaryrobust)
+library(whocounts)
 
 G <- c("A", "B", "C", "D")
 TRUE_GAP <- 0.3

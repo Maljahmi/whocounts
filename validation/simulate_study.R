@@ -1,4 +1,4 @@
-# A larger simulation check of the inference in boundaryrobust, over a grid of
+# A larger simulation check of the inference in whocounts, over a grid of
 # 48 cells: clusters per sample (20, 50, 200), contested groups (3, 6), controls
 # (no, yes), variance (linearization, bootstrap replicate weights), and whether
 # the border matters (null: no; alternative: group A's gap differs).
@@ -112,7 +112,7 @@ invisible(clusterEvalQ(cl, {
   if (requireNamespace("pkgload", quietly = TRUE) && file.exists("DESCRIPTION")) {
     pkgload::load_all(".", quiet = TRUE)
   } else {
-    library(boundaryrobust)
+    library(whocounts)
   }
 }))
 clusterExport(cl, c("ROWS_PER_CLUSTER", "PER_STRATUM", "BOOT_REPS", "CORE_SHARE",

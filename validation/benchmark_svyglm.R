@@ -6,7 +6,7 @@
 if (requireNamespace("pkgload", quietly = TRUE) && file.exists("DESCRIPTION")) {
   pkgload::load_all(".", quiet = TRUE)
 } else {
-  library(boundaryrobust)
+  library(whocounts)
 }
 library(survey)
 options(survey.lonely.psu = "adjust")
@@ -65,7 +65,7 @@ out <- c(
   "",
   "`boundary_check()` also estimates the covariance across all 64 definitions, the joint band, the group gaps, and its own direct refits in that time; the loop gives gaps and standard errors only. The times depend on the machine and on the size of the problem.",
   "",
-  sprintf("%s; survey %s; boundaryrobust %s; %s; processor %s.", R.version.string,
-          packageVersion("survey"), packageVersion("boundaryrobust"), Sys.info()[["sysname"]], cpu))
+  sprintf("%s; survey %s; whocounts %s; %s; processor %s.", R.version.string,
+          packageVersion("survey"), packageVersion("whocounts"), Sys.info()[["sysname"]], cpu))
 writeLines(out, "validation/benchmark_svyglm.md")
 cat(out, sep = "\n")

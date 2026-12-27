@@ -7,7 +7,7 @@ test_that("results do not depend on how rows and definitions are split up", {
                core = "core", controls = ~ age + educ, fe = "year", weights = "w", strata = "st",
                cluster = "hh", named = list(Wide = G), verbose = FALSE)
   whole <- do.call(boundary_check, c(args, list(joint = TRUE)))
-  op <- options(boundaryrobust.block_rows = 37, boundaryrobust.chunk_defs = 3)
+  op <- options(whocounts.block_rows = 37, whocounts.chunk_defs = 3)
   on.exit(options(op))
   des <- make_design(d$st, d$hh, nrow(d))
   blocks <- make_blocks(list(des = des, row_cluster = des$cluster), 1)
@@ -31,7 +31,7 @@ test_that("replicate weights give the same answers in chunks", {
                controls = ~ age, weights = "w", repweights = paste0("r", 1:6), rep_type = "jk1",
                verbose = FALSE)
   whole <- do.call(boundary_check, args)
-  op <- options(boundaryrobust.chunk_defs = 5)
+  op <- options(whocounts.chunk_defs = 5)
   on.exit(options(op))
   split <- do.call(boundary_check, c(args, list(joint = FALSE)))
   expect_equal(split$results$se, whole$results$se, tolerance = 1e-12)

@@ -1,8 +1,8 @@
 ---
-title: "Getting started with boundaryrobust"
+title: "Getting started with whocounts"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Getting started with boundaryrobust}
+  %\VignetteIndexEntry{Getting started with whocounts}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -11,10 +11,10 @@ vignette: >
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
 ```
 
-A category such as "Middle Eastern or North African" has a contested border. The 2024 federal standard defines it with a list of examples, not a boundary, so researchers decide which origins count. A gap measured between the category and a reference group depends on that decision. `boundaryrobust` takes the groups whose membership is contested, switches each one in and out, and estimates the gap under every resulting definition.
+A category such as "Middle Eastern or North African" has a contested border. The 2024 federal standard defines it with a list of examples, not a boundary, so researchers decide which origins count. A gap measured between the category and a reference group depends on that decision. `whocounts` takes the groups whose membership is contested, switches each one in and out, and estimates the gap under every resulting definition.
 
 ```{r}
-library(boundaryrobust)
+library(whocounts)
 ```
 
 ## The example data

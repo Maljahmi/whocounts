@@ -21,15 +21,15 @@ ok <- tryCatch({
 
   ## ---- install ----
   step("Install")
-  if ("package:boundaryrobust" %in% search()) detach("package:boundaryrobust", unload = TRUE)
+  if ("package:whocounts" %in% search()) detach("package:whocounts", unload = TRUE)
   install.packages(PKG, repos = NULL, type = "source", quiet = TRUE)
-  library(boundaryrobust)
-  cat("boundaryrobust", as.character(packageVersion("boundaryrobust")), "on", R.version.string, "\n")
+  library(whocounts)
+  cat("whocounts", as.character(packageVersion("whocounts")), "on", R.version.string, "\n")
 
   ## ---- tests ----
   step("Tests")
   if (requireNamespace("testthat", quietly = TRUE)) {
-    tt <- as.data.frame(testthat::test_dir("tests/testthat", package = "boundaryrobust",
+    tt <- as.data.frame(testthat::test_dir("tests/testthat", package = "whocounts",
                                            load_package = "installed", reporter = "summary",
                                            stop_on_failure = FALSE))
     cat(sprintf("\nTESTS: %d passed, %d failed, %d errors, %d skipped\n", sum(tt$passed), sum(tt$failed),
@@ -72,8 +72,8 @@ ok <- tryCatch({
 
   ## ---- write-up ----
   f <- function(v) formatC(100 * v, digits = 2, format = "f", flag = "+")
-  md <- c("# boundaryrobust on the ACS study (control set 1, log points)", "",
-          sprintf("Run %s with boundaryrobust %s.", format(Sys.Date()), packageVersion("boundaryrobust")), "",
+  md <- c("# whocounts on the ACS study (control set 1, log points)", "",
+          sprintf("Run %s with whocounts %s.", format(Sys.Date()), packageVersion("whocounts")), "",
           "## Each group's own gap against the fixed reference (joint 95% band)", "",
           "| Group | Gap | SE | Low | High | Rows | In official |", "|:--|--:|--:|--:|--:|--:|:--|",
           sprintf("| %s | %s | %s | %s | %s | %s | %s |", gg$group, f(gg$gap), formatC(100 * gg$se, digits = 2, format = "f"),

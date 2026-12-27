@@ -12,7 +12,7 @@ assignees: ''
 Use simulated data (for example `toy_survey`). Do not paste microdata you are not free to share.
 
 ```r
-library(boundaryrobust)
+library(whocounts)
 ```
 
 **Output or error message**

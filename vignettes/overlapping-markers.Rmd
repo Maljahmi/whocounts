@@ -12,10 +12,10 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height
 ```
 
 ```{r}
-library(boundaryrobust)
+library(whocounts)
 ```
 
-Everything here is simulated. The data describe no real survey and no real people, and the numbers mean nothing. For the same steps on real data, see `vignette("disability", package = "boundaryrobust")`.
+Everything here is simulated. The data describe no real survey and no real people, and the numbers mean nothing. For the same steps on real data, see `vignette("disability", package = "whocounts")`.
 
 ## The question
 
@@ -99,6 +99,6 @@ For a paper, add `format = "latex"` or `format = "markdown"`.
 
 ## More
 
-For `group_gaps()`, `breakdown_frontier()` and what a paper would report, worked through on real survey data with the same structure (no core, a 0/1 outcome, a fixed reference and replicate weights), see `vignette("disability", package = "boundaryrobust")`.
+For `group_gaps()`, `breakdown_frontier()` and what a paper would report, worked through on real survey data with the same structure (no core, a 0/1 outcome, a fixed reference and replicate weights), see `vignette("disability", package = "whocounts")`.
 
 Report the whole range or the joint band, not the definition that gives the answer you prefer. A gap describes a difference between two sets of people; it does not say why they differ.

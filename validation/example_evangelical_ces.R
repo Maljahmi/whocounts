@@ -6,7 +6,7 @@
 # how much does the answer depend on who counts as Evangelical? Two-party presidential vote,
 # 2008 to 2024, year fixed effects. About 5 minutes on the full file.
 
-library(boundaryrobust)
+library(whocounts)
 CES <- Sys.getenv("CES_PATH")   # full path to cumulative_2006-2025.dta
 if (!nzchar(CES) || !file.exists(CES))
   stop("Set CES_PATH to the cumulative CES file, for example Sys.setenv(CES_PATH = \"path/to/cumulative_2006-2025.dta\").")
@@ -77,8 +77,8 @@ grDevices::dev.off()
 f <- function(v) formatC(v, digits = 1, format = "f", flag = "+")
 o <- which(r$official)
 md <- c("# Second application: who counts as Evangelical? (cumulative CES)", "",
-        sprintf("Run %s with boundaryrobust %s. Two-party presidential vote, 2008 to 2024, year fixed effects, %s voters.",
-                format(Sys.Date()), packageVersion("boundaryrobust"), format(res$spec$n, big.mark = ",")),
+        sprintf("Run %s with whocounts %s. Two-party presidential vote, 2008 to 2024, year fixed effects, %s voters.",
+                format(Sys.Date()), packageVersion("whocounts"), format(res$spec$n, big.mark = ",")),
         "The gap is the Republican share among Evangelicals minus the share among everyone else, in percentage points.", "",
         sprintf("- Official definition (white born-again Protestants): %s (SE %.1f).", f(r$gap[o]), r$se[o]),
         sprintf("- All %d definitions: %s to %s.", nrow(r), f(min(r$gap)), f(max(r$gap))),

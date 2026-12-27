@@ -1,5 +1,5 @@
-Package: boundaryrobust
-Title: Gaps Under Every Way of Drawing a Category's Border
+Package: whocounts
+Title: Test Whether a Finding Depends on Who Counts in a Group
 Version: 0.6.0
 Authors@R:
     person("Mohamed", "Aljahmi", email = "maljahmi00@gmail.com",
@@ -19,8 +19,8 @@ Description: When a population category has a contested border (which
     noise, how much each
     group moves the gap, and how the category's size and makeup change.
 License: MIT + file LICENSE
-URL: https://github.com/Maljahmi/boundaryrobust
-BugReports: https://github.com/Maljahmi/boundaryrobust/issues
+URL: https://github.com/Maljahmi/whocounts
+BugReports: https://github.com/Maljahmi/whocounts/issues
 Encoding: UTF-8
 Depends: R (>= 4.0.0)
 Imports: graphics, grDevices, stats

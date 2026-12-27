@@ -3,7 +3,7 @@
 # filters, checking the official definition against survey::svyglm(), and writing
 # one row of headline numbers. Run every script from the package root after
 # installing the package. No microdata is written.
-library(boundaryrobust)
+library(whocounts)
 suppressMessages(library(survey))
 options(survey.lonely.psu = "adjust")
 
@@ -59,7 +59,7 @@ save_row <- function(name, res, svy, data_year, rows, scale = 1, average = TRUE)
     border_p = res$joint$border$p,
     average_gap = NA, average_se = NA, average_low = NA, average_high = NA, average_dropped = NA,
     df_min = min(est$df), df_max = max(est$df), df_official = off$df,
-    package_version = as.character(utils::packageVersion("boundaryrobust")),
+    package_version = as.character(utils::packageVersion("whocounts")),
     run_date = format(Sys.Date()))
   if (average) {
     a <- average_gap(res, 0.5)

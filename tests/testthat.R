@@ -1,4 +1,4 @@
 library(testthat)
-library(boundaryrobust)
+library(whocounts)
 
-test_check("boundaryrobust")
+test_check("whocounts")

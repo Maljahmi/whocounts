@@ -54,7 +54,7 @@ test_that("keep_definitions keeps the given definitions and the official one", {
 
 test_that("the joint band and border test are recomputed over the kept set", {
   at <- match(codes, full$results$code)
-  expect_identical(part$joint, boundaryrobust:::joint_draws(vcov(full)[at, at], full$results[at, ], full$spec$df))
+  expect_identical(part$joint, whocounts:::joint_draws(vcov(full)[at, at], full$results[at, ], full$spec$df))
   expect_lt(attr(confint(part), "crit"), attr(confint(full), "crit"))
   expect_equal(part$joint$border$n, length(codes) - 1)
   every <- keep_definitions(full, as.list(full$results$code))

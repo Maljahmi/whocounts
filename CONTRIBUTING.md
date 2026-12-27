@@ -2,7 +2,7 @@
 
 ## Report a bug
 
-Open an issue at <https://github.com/Maljahmi/boundaryrobust/issues>. Include a small example that shows the problem, what you expected, what you got, and `sessionInfo()`. Do not attach survey microdata you are not free to share: reproduce the problem with simulated data, such as `toy_survey`.
+Open an issue at <https://github.com/Maljahmi/whocounts/issues>. Include a small example that shows the problem, what you expected, what you got, and `sessionInfo()`. Do not attach survey microdata you are not free to share: reproduce the problem with simulated data, such as `toy_survey`.
 
 ## Run the tests and checks
 
@@ -14,7 +14,7 @@ testthat::test_local()
 
 ```sh
 R CMD build .
-R CMD check --as-cran boundaryrobust_*.tar.gz
+R CMD check --as-cran whocounts_*.tar.gz
 ```
 
 A change to the code needs a test that fails without it. Documentation is written with roxygen2: edit the comments in `R/`, then run `roxygen2::roxygenise()`.

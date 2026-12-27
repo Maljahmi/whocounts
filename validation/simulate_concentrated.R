@@ -6,7 +6,7 @@
 #   df            = the df the default used
 # Run: Rscript validation/simulate_concentrated.R [n_sims]
 
-library(boundaryrobust)
+library(whocounts)
 
 TRUE_GAP <- 0.3
 

@@ -15,7 +15,7 @@ test_that("range_ci takes the extremes of the joint band", {
   expect_equal(out$low, c(min(band$low), max(band$low)))
   expect_equal(out$high, c(min(band$high), max(band$high)))
   expect_equal(out$definition,
-               boundaryrobust:::term_labels(res, r$code[c(which.min(r$gap), which.max(r$gap))]))
+               whocounts:::term_labels(res, r$code[c(which.min(r$gap), which.max(r$gap))]))
   narrow <- range_ci(res, level = 0.8)
   expect_true(all(narrow$low > out$low) && all(narrow$high < out$high))
 })

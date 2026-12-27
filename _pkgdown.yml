@@ -1,4 +1,7 @@
-url: https://maljahmi.github.io/boundaryrobust/
+url: https://maljahmi.github.io/whocounts/
+
+home:
+  title: "whocounts: Test Whether a Finding Depends on Who Counts in a Group"
 
 template:
   bootstrap: 5
@@ -10,6 +13,7 @@ reference:
   - in_any
 - title: Report the results
   contents:
+  - border_report
   - summary.boundary_check
   - plot.boundary_check
   - definition_table
@@ -42,12 +46,13 @@ reference:
   - acs_disability
 - title: Package
   contents:
-  - boundaryrobust-package
+  - whocounts-package
 
 articles:
 - title: Vignettes
   navbar: ~
   contents:
-  - boundaryrobust
+  - whocounts
   - disability
+  - by-field
   - overlapping-markers

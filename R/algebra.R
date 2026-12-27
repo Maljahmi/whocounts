@@ -261,7 +261,7 @@ make_blocks <- function(p, m) {
   n <- length(ord)
   first <- c(TRUE, cl[-1] != cl[-n])
   start <- cummax(ifelse(first, seq_len(n), 0L))
-  size <- getOption("boundaryrobust.block_rows", max(1000L, floor(2.5e6 / max(m, 1))))
+  size <- getOption("whocounts.block_rows", max(1000L, floor(2.5e6 / max(m, 1))))
   blk <- (start - 1L) %/% size
   ss <- st[ord]
   cut <- which(blk[-1] != blk[-n] & ss[-1] == ss[-n])
@@ -373,7 +373,7 @@ estimate_all <- function(p, cells, mom, Z, joint, key, verbose) {
   D <- nrow(Z)
   gap <- se <- rep(NA_real_, D)
   V <- Vkey <- TH <- NULL
-  m <- if (joint) D else min(D, getOption("boundaryrobust.chunk_defs", max(16L, floor(2e6 / cells$nc))))
+  m <- if (joint) D else min(D, getOption("whocounts.chunk_defs", max(16L, floor(2e6 / cells$nc))))
   chs <- chunks(D, m)
   one <- if (length(chs) == 1) def_membership(cells, Z)
   member_of <- function(ch) if (!is.null(one)) one else def_membership(cells, Z[ch, , drop = FALSE])
