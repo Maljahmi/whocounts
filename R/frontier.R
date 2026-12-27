@@ -106,23 +106,29 @@ group_gaps <- function(x, level = 0.95, joint = TRUE) {
 }
 
 # gaps for the core and each group against the fixed reference (rows in no group)
-group_gaps_est <- function(p, cells, mom, dfp = NULL, df = Inf) {
+group_gaps_est <- function(p, cells, mom, dfp = NULL, df = Inf, min_n = 1) {
   info <- cells$info
   A <- t(cells$bits)                                   # core cells have no bits set
   rownames(A) <- p$groups
   if (any(info$core)) A <- rbind(core = as.numeric(info$core), A)
   B <- matrix(as.numeric(info$ref & info$sig == 0), nrow(A), cells$nc, byrow = TRUE)
-  gap <- solve_defs(cells, mom, A, B)$beta
+  en <- make_engine(p, cells)
+  if (identical(p$model, "logit")) mom_fit <- en$moments(p$w) else mom_fit <- mom
+  par <- en$solve(mom_fit, A, B)
+  gap <- par$beta
+  n_pos <- tabulate(cells$cell[p$w > 0], cells$nc)
+  gap[pmin(A %*% n_pos, B %*% n_pos) < min_n] <- NA
   if (is.null(p$rep)) {
-    V <- taylor_var(p, cells, solve_defs(cells, mom, A, B), A, B, cov = TRUE)$cov
+    V <- en$var(par, A, B, cov = TRUE)$cov
   } else {
     R <- ncol(p$rep)
     TH <- t(vapply(seq_len(R), function(r)
-      solve_defs(cells, cell_moments(p, cells, p$rep[, r]), A, B)$beta, numeric(nrow(A))))
+      en$solve(en$moments(p$rep[, r]), A, B, par)$beta, numeric(nrow(A))))
     if (nrow(A) == 1) TH <- matrix(TH, R, 1)
     dev <- TH - rep(if (p$rep_mse) gap else colMeans(TH), each = R)
     V <- crossprod(dev * (p$rep_scale * p$rep_rscales), dev)
   }
+  V[is.na(gap), ] <- V[, is.na(gap)] <- NA
   dimnames(V) <- list(rownames(A), rownames(A))
   se <- sqrt(pmax(diag(V), 0))
   se[is.na(gap)] <- NA

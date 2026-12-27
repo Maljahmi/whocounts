@@ -7,9 +7,7 @@
 group_influence(x)
 }
 \arguments{
-\item{x}{A \code{boundary_check} object.
-It averages over all \eqn{2^K} definitions, so it stops on an object
-restricted by \code{\link[=keep_definitions]{keep_definitions()}}.}
+\item{x}{A \code{boundary_check} object.}
 }
 \value{
 A data frame with one row per group: \code{in_official}, \code{at_official}
@@ -18,7 +16,8 @@ official definition without it) and \code{average} (the mean gap over
 definitions that include the group minus the mean over those that do not).
 }
 \description{
-How much each group moves the gap
+It averages over all \eqn{2^K} definitions, so it stops on an object
+restricted by \code{\link[=keep_definitions]{keep_definitions()}}.
 }
 \examples{
 d <- toy_survey

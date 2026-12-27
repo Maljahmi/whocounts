@@ -7,11 +7,11 @@
 \alias{glance.boundary_check}
 \title{One row per definition, in the broom style}
 \usage{
-tidy_boundary(x, conf.level = 0.95, joint = FALSE)
+tidy_boundary(x, conf.level = 0.95, joint = FALSE, exponentiate = FALSE)
 
 glance_boundary(x)
 
-\method{tidy}{boundary_check}(x, conf.level = 0.95, joint = FALSE, ...)
+\method{tidy}{boundary_check}(x, conf.level = 0.95, joint = FALSE, exponentiate = FALSE, ...)
 
 \method{glance}{boundary_check}(x, ...)
 }
@@ -23,6 +23,10 @@ glance_boundary(x)
 \item{joint}{If \code{TRUE}, the intervals are the joint band of
 \link[=confint.boundary_check]{confint()} rather than pointwise intervals. It
 needs \code{boundary_check(joint = TRUE)}.}
+
+\item{exponentiate}{If \code{TRUE}, return odds ratios: \code{estimate}, \code{conf.low}
+and \code{conf.high} are exponentials, and \code{std.error} stays on the log odds
+scale, as in 'broom'. Only for \code{boundary_check(model = "logit", effect = "log_odds")}.}
 
 \item{...}{Not used.}
 }

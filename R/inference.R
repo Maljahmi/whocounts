@@ -21,7 +21,7 @@ joint_draws <- function(V, res, df = Inf) {
       i <- which.max(abs(tc))
       draws <- sim_max_abs(stats::cov2cor(Vc[keep, keep, drop = FALSE]), df = pmin(df[-o], df[o])[keep])
       out$border <- list(stat = abs(tc[i]), diff = dif[i], se = sdc[keep][i],
-                         code = res$code[ok[-o][keep][i]], p = mean(draws >= abs(tc[i])),
+                         code = res$code[ok[-o][keep][i]], p = (1 + sum(draws >= abs(tc[i]))) / (1 + length(draws)),
                          n = sum(keep))
       out$border_max <- draws
     }

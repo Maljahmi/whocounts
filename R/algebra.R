@@ -63,7 +63,8 @@ df_prepare <- function(p, cells) {
   cls <- match(ckey, unique(ckey))
   ncl <- max(cls)
   rep_cell <- match(seq_len(ncl), cls)
-  uk <- sort(unique((p$row_cluster - 1) * ncl + cls[cells$cell]))
+  seen <- p$w > 0                                    # a row of weight 0 tells nothing about its side
+  uk <- sort(unique(((p$row_cluster - 1) * ncl + cls[cells$cell])[seen]))
   pc <- as.integer((uk - 1) %/% ncl + 1)
   sets <- split(as.integer((uk - 1) %% ncl + 1), pc)
   tkey <- vapply(sets, paste, "", collapse = ",")
@@ -273,8 +274,9 @@ make_blocks <- function(p, m) {
 # is then sum over strata of n_h/(n_h - 1) * sum over clusters of
 # (z - stratum mean)^2, accumulated as sums of squares minus the stratum
 # totals' share, so a stratum can span blocks. With cov = TRUE it also returns
-# the covariance of every pair of definitions.
-taylor_var <- function(p, cells, par, A, B, cov = FALSE, verbose = FALSE) {
+# the covariance of every pair of definitions. `influence`, a function of row
+# numbers, replaces the least-squares influence (see logit.R).
+taylor_var <- function(p, cells, par, A, B, cov = FALSE, verbose = FALSE, influence = NULL) {
   m <- nrow(A)
   k <- ncol(p$X)
   des <- p$des
@@ -316,17 +318,19 @@ taylor_var <- function(p, cells, par, A, B, cov = FALSE, verbose = FALSE) {
   for (bi in seq_len(nb)) {
     r <- blocks$rows[[bi]]
     nr <- length(r)
-    cr <- cells$cell[r]
-    lr <- cells$lev[cr]
-    qb <- -h[lr, , drop = FALSE]
-    eb <- p$y[r] - alpha[lr, , drop = FALSE]
-    if (k) {
-      Xr <- p$X[r, , drop = FALSE]
-      qb <- qb + Xr %*% par$g
-      eb <- eb - Xr %*% par$b
-    }
-    z <- p$w[r] * (At[cr, , drop = FALSE] * (qb + rep(gD, each = nr)) * (eb - rep(beta, each = nr)) +
-                     Bt[cr, , drop = FALSE] * qb * eb)
+    if (is.null(influence)) {
+      cr <- cells$cell[r]
+      lr <- cells$lev[cr]
+      qb <- -h[lr, , drop = FALSE]
+      eb <- p$y[r] - alpha[lr, , drop = FALSE]
+      if (k) {
+        Xr <- p$X[r, , drop = FALSE]
+        qb <- qb + Xr %*% par$g
+        eb <- eb - Xr %*% par$b
+      }
+      z <- p$w[r] * (At[cr, , drop = FALSE] * (qb + rep(gD, each = nr)) * (eb - rep(beta, each = nr)) +
+                       Bt[cr, , drop = FALSE] * qb * eb)
+    } else z <- influence(r)
     cl <- p$row_cluster[r]
     zc <- rowsum(z, cl, reorder = TRUE)
     stc <- des$cl_strata[sort(unique(cl))]
@@ -371,6 +375,8 @@ taylor_var <- function(p, cells, par, A, B, cov = FALSE, verbose = FALSE) {
 # with each replicate's cell totals, which needs no further pass over rows.
 estimate_all <- function(p, cells, mom, Z, joint, key, verbose) {
   D <- nrow(Z)
+  en <- make_engine(p, cells)
+  if (identical(p$model, "logit")) mom <- en$moments(p$w)
   gap <- se <- rep(NA_real_, D)
   V <- Vkey <- TH <- NULL
   m <- if (joint) D else min(D, getOption("whocounts.chunk_defs", max(16L, floor(2e6 / cells$nc))))
@@ -380,8 +386,8 @@ estimate_all <- function(p, cells, mom, Z, joint, key, verbose) {
   if (is.null(p$rep)) {
     for (ch in chs) {
       mem <- member_of(ch)
-      par <- solve_defs(cells, mom, mem$a, mem$b)
-      v <- taylor_var(p, cells, par, mem$a, mem$b, cov = joint, verbose = verbose)
+      par <- en$solve(mom, mem$a, mem$b)
+      v <- en$var(par, mem$a, mem$b, cov = joint, verbose = verbose)
       gap[ch] <- par$beta
       se[ch] <- sqrt(v$var)
       if (joint) V <- v$cov
@@ -390,21 +396,23 @@ estimate_all <- function(p, cells, mom, Z, joint, key, verbose) {
       Vkey <- V[key + 1, key + 1, drop = FALSE]
     } else {
       mem <- def_membership(cells, Z[key + 1, , drop = FALSE])
-      Vkey <- taylor_var(p, cells, solve_defs(cells, mom, mem$a, mem$b), mem$a, mem$b, cov = TRUE)$cov
+      Vkey <- en$var(en$solve(mom, mem$a, mem$b), mem$a, mem$b, cov = TRUE)$cov
     }
   } else {
-    for (ch in chs) {
-      mem <- member_of(ch)
-      gap[ch] <- solve_defs(cells, mom, mem$a, mem$b)$beta
+    full <- vector("list", length(chs))              # starting values for a logit's replicates
+    for (ci in seq_along(chs)) {
+      mem <- member_of(chs[[ci]])
+      full[[ci]] <- en$solve(mom, mem$a, mem$b)
+      gap[chs[[ci]]] <- full[[ci]]$beta
     }
     R <- ncol(p$rep)
     TH <- matrix(NA_real_, R, D)
     t0 <- Sys.time()
     for (r in seq_len(R)) {
-      mom_r <- cell_moments(p, cells, p$rep[, r])
-      for (ch in chs) {
-        mem <- member_of(ch)
-        TH[r, ch] <- solve_defs(cells, mom_r, mem$a, mem$b)$beta
+      mom_r <- en$moments(p$rep[, r])
+      for (ci in seq_along(chs)) {
+        mem <- member_of(chs[[ci]])
+        TH[r, chs[[ci]]] <- en$solve(mom_r, mem$a, mem$b, full[[ci]])$beta
       }
       if (verbose && R >= 20 && (r %% 20 == 0 || r == R))
         say(TRUE, "  replicate %d of %d, %.0f s", r, R, as.numeric(difftime(Sys.time(), t0, units = "secs")))
@@ -526,6 +534,7 @@ direct_taylor <- function(p, cells, z) {
 }
 
 check_direct <- function(p, cells, Z, est) {
+  if (identical(p$model, "logit")) return(check_logit(p, cells, Z, est))
   codes <- unique(c(def_code(p$official, colnames(Z)), nrow(Z) - 1))
   out <- do.call(rbind, lapply(codes, function(cd) {
     z <- Z[cd + 1, ]

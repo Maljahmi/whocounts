@@ -4,13 +4,17 @@
 \alias{border_fragility}
 \title{How little reclassification moves the gap by more than sampling noise}
 \usage{
-border_fragility(x, level = 0.95)
+border_fragility(x, level = 0.95, min_change = 0)
 }
 \arguments{
 \item{x}{A \code{boundary_check} object.}
 
 \item{level}{Confidence level that decides whether a difference is more
 than sampling noise.}
+
+\item{min_change}{The smallest difference from the official gap that matters
+to you, in units of the outcome (0.02 for two percentage points). A very
+large sample can tell trivial differences from zero; this ignores them.}
 }
 \value{
 A data frame with one row: \code{moved} (weighted people entering or
@@ -32,7 +36,8 @@ A different list of groups, or splitting a group in two, can give a smaller
 or larger number; it says nothing about reclassifications that no
 combination of the groups produces. \code{moved = Inf} does not show that the
 border cannot matter: it says that no definition examined, up to
-\code{max_moved}, differs by more than this sample can detect. It needs
+\code{max_moved}, differs by more than this sample can detect. A small sample
+detects little, so \code{Inf} is common there and is weak evidence of robustness. It needs
 \code{boundary_check(joint = TRUE)}.
 }
 \examples{

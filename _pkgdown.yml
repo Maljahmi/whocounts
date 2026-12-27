@@ -11,6 +11,7 @@ reference:
   contents:
   - boundary_check
   - compare_definitions
+  - compare_controls
   - in_any
 - title: Report the results
   contents:
@@ -54,6 +55,7 @@ articles:
   navbar: ~
   contents:
   - whocounts
+  - plain-r
   - disability
   - by-field
   - overlapping-markers

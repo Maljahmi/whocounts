@@ -12,7 +12,8 @@ border_report(
   digits = 2,
   unit = NULL,
   group_labels = NULL,
-  file = NULL
+  file = NULL,
+  min_change = 0
 )
 
 \method{print}{border_report}(x, ...)
@@ -35,6 +36,9 @@ by group, used in the text and the table.}
 \item{file}{A path ending in \code{.md}. If given, the text and the markdown
 table are written there and a message says so. Any other extension is an
 error.}
+
+\item{min_change}{As in \code{\link[=border_fragility]{border_fragility()}}: ignore differences from the
+official gap smaller than this, in units of the outcome (before \code{scale}).}
 
 \item{...}{For \code{print()}, ignored. For \code{plot()}, passed to
 \code{\link[=plot.boundary_check]{plot.boundary_check()}}, which overrides the report's \code{scale} and

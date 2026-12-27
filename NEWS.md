@@ -1,3 +1,24 @@
+# whocounts 0.8.0
+
+Fixes, found in an independent review of the code:
+
+- Definitions with fewer than `min_n = 10` people in the category or the reference are no longer estimated. Their standard errors were far too small: with no true gap, a one-person group came out significant in most simulated samples, and the border test rejected far too often. `min_n = 1` gives the old behavior.
+- `border_report()` described the `range_ci()` intervals as intervals for two named definitions. They are for the lowest and the highest gap, whichever definition has it, and the sentence now says so. For one definition's own joint interval use `confint()`.
+- A control far from zero relative to its spread, such as a timestamp, was treated as constant and dropped, which changed the gaps. Controls are now centered and scaled first.
+- With linearization, rows of zero weight no longer count toward a definition's degrees of freedom.
+- `compare_definitions()` says how many rows it left out for missing values, and accepts a 0/1 `subset` column.
+- The border test's p value counts the observed statistic among the draws, so it is never exactly 0.
+- `summary()` no longer compares definitions with an official one that could not be estimated.
+
+Other gaps and standard errors of existing calls are unchanged, up to rounding. The simulated critical value of the joint band can move by about 0.1%.
+
+- `border_fragility()` and `border_report()` take `min_change`, the smallest difference that matters to you.
+- A TRUE/FALSE outcome is accepted.
+- New `model = "logit"` in `boundary_check()` (and so in `compare_definitions()`) for a 0/1 outcome. The gap is the average difference in predicted probability, or with `effect = "log_odds"` the coefficient; `tidy_boundary(exponentiate = TRUE)` gives odds ratios. The joint band, border test, `contrast()`, fragility and the other functions work as before, except the by-side part of `decompose_change()`. Checked against `survey::svyglm()` (coefficients and standard errors), `glm()` under all 80 replicate weights, and a jackknife.
+- New `compare_controls()`: the same check under several sets of controls, on the same rows, with a comparison of how far the gap moves with the definition and with the controls.
+- New `vignette("plain-r")`: every function next to the ordinary R code it replaces, with checks that the two agree.
+- New skill file for AI assistants, in `system.file("skills", "whocounts", package = "whocounts")`.
+
 # whocounts 0.7.0
 
 Estimates, standard errors and degrees of freedom of existing calls are unchanged.

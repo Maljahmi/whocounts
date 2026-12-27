@@ -4,7 +4,8 @@
 #' and estimates the gap between the category and a reference group under
 #' every resulting definition: \eqn{2^K} definitions for \eqn{K} contested
 #' groups. Each gap is the coefficient on category membership in a weighted
-#' least-squares regression of `outcome`, with optional controls and fixed
+#' least-squares regression of `outcome` (or, for a 0/1 outcome, comes from a
+#' logit model if you ask for one), with optional controls and fixed
 #' effects, and has a design-based standard error for stratified, clustered
 #' samples or for replicate weights.
 #'
@@ -69,6 +70,30 @@
 #' rescaled (for example, a subsample's weights multiplied up), rescale the
 #' replicate weights the same way.
 #'
+#' @section Logit models:
+#' With `model = "logit"`, each definition gets its own weighted logistic
+#' regression of the 0/1 outcome on membership, the controls and the fixed
+#' effects (as indicators, at most 50 levels). With `effect = "difference"`
+#' the gap is the average, over the people in that definition's sample, of the
+#' predicted probability if in the category minus the predicted probability if
+#' not, holding their controls as they are. This is on the same scale as the
+#' linear model's gap. With `effect = "log_odds"` it is the coefficient;
+#' `tidy_boundary(exponentiate = TRUE)` gives odds ratios.
+#'
+#' Prefer the difference when you compare definitions. With controls, an odds
+#' ratio also moves with how much outcome variation is left unexplained, so two
+#' definitions can have different odds ratios although the probabilities differ
+#' by the same amount (Mood, 2010).
+#'
+#' Standard errors use the same design as the linear model. For the difference
+#' they include the sampling of the people averaged over, so they can be a
+#' little different from software that treats those people as fixed. A
+#' definition in which everyone, or no one, on one side has the outcome has no
+#' finite odds ratio and is reported as not estimable. Every definition is
+#' fitted separately, so this is slower than the linear model, most of all with
+#' many replicate weights and controls that take many values. The by-side part of
+#' [decompose_change()] is not available.
+#'
 #' @section Survey design objects:
 #' `design` takes a design from `survey::svydesign()` or a replicate design
 #' from `survey::svrepdesign()` or `survey::as.svrepdesign()`. The data are
@@ -111,6 +136,16 @@
 #' of freedom, is far below the number of replicates. (Before 0.6.0 it was
 #' always replicates minus one.) Setting `df` uses that number everywhere.
 #'
+#' @section Small groups:
+#' The standard error of a gap for a group of one is too small, because one
+#' person shows no variation, and with a handful of people it is still too
+#' small. In simulations with no true gap, a group of one was "significant" at
+#' the 5% level in most samples, and it carried the joint tests with it. So
+#' definitions with fewer than `min_n` people on either side are left out: their
+#' gaps are `NA`, and the band and tests skip them. The default of 10 removes the
+#' worst cases, not every distortion; with 10 to 30 people read the result with
+#' care. `min_n = 1` estimates everything, as versions before 0.8.0 did.
+#'
 #' @section Joint inference:
 #' The \eqn{2^K} gaps come from the same data, so they are correlated. With
 #' `joint = TRUE`, `boundary_check()` also estimates their covariance, which
@@ -138,7 +173,7 @@
 #'
 #' @param data A data frame with one row per person or unit. May be left out
 #'   when `design` is given.
-#' @param outcome Name of the numeric outcome column.
+#' @param outcome Name of the outcome column, numeric or TRUE/FALSE.
 #' @param groups Names of logical (or 0/1) columns, one per contested group:
 #'   `TRUE` if the row belongs to that group. The column names become the
 #'   group names. At most 20 groups.
@@ -205,6 +240,14 @@
 #' @param design A survey design from the 'survey' package, in place of
 #'   `weights`, `strata`, `cluster`, and the replicate arguments; see Survey
 #'   design objects.
+#' @param model `"linear"` (the default) or, for a 0/1 outcome, `"logit"`; see
+#'   Logit models.
+#' @param effect With `model = "logit"`, what each gap is: `"difference"` (the
+#'   default), the average difference in predicted probability, or
+#'   `"log_odds"`, the coefficient, whose exponential is the odds ratio.
+#' @param min_n Smallest number of people (rows with positive weight) the
+#'   category and the reference must each have. A definition below it is not
+#'   estimated, with a warning; see Small groups.
 #'
 #' @return An object of class `boundary_check`: a list whose `results` element
 #'   is a data frame with one row per definition, ordered by `code` (the sum of
@@ -235,6 +278,10 @@
 #'   representative estimates of causal effects? \emph{American Journal of
 #'   Political Science}, 60(1), 250--267.
 #'
+#'   Mood, C. (2010). Logistic regression: Why we cannot do what we think we
+#'   can do, and what we can do about it. \emph{European Sociological Review},
+#'   26(1), 67--82.
+#'
 #'   Sloczynski, T. (2022). Interpreting OLS estimands when treatment effects
 #'   are heterogeneous: Smaller groups get larger weights. \emph{Review of
 #'   Economics and Statistics}, 104(3), 501--509.
@@ -259,6 +306,12 @@
 #'                official = c("Delta", "Hills"), reference = "white",
 #'                core = "core", strata = "stratum", cluster = "household",
 #'                verbose = FALSE)
+#'
+#' # A 0/1 outcome with a logit model: gaps are differences in probability
+#' six <- c("hearing", "vision", "cognitive", "ambulatory", "selfcare", "independent")
+#' boundary_check(acs_disability, "employed", groups = six[1:3], official = six[1:3],
+#'                fixed_reference = TRUE, controls = ~ age + sex, weights = "PWGTP",
+#'                model = "logit", verbose = FALSE)
 #' @export
 boundary_check <- function(data = NULL, outcome, groups, official, reference = NULL, core = NULL,
                            controls = NULL, fe = NULL, weights = NULL,
@@ -267,7 +320,15 @@ boundary_check <- function(data = NULL, outcome, groups, official, reference = N
                            rep_scale = NULL, rep_rscales = NULL, rep_mse = TRUE, rep_rho = NULL,
                            subset = NULL, describe = NULL, named = NULL, joint = NULL,
                            fixed_reference = FALSE, df = NULL,
-                           label = "category", check = TRUE, verbose = TRUE, design = NULL) {
+                           label = "category", check = TRUE, verbose = TRUE, design = NULL,
+                           model = c("linear", "logit"), effect = c("difference", "log_odds"),
+                           min_n = 10) {
+  model <- match.arg(model)
+  if (model == "linear" && !missing(effect) && !identical(effect[1], "difference"))
+    stop("`effect = \"log_odds\"` needs `model = \"logit\"`.", call. = FALSE)
+  effect <- match.arg(effect)
+  if (!is.numeric(min_n) || length(min_n) != 1 || is.na(min_n) || min_n < 1)
+    stop("`min_n` must be one number, at least 1.", call. = FALSE)
   call <- match.call()
   t0 <- Sys.time()
   if (!is.character(label) || length(label) != 1 || is.na(label))
@@ -298,6 +359,15 @@ boundary_check <- function(data = NULL, outcome, groups, official, reference = N
   p <- prepare_inputs(data, outcome, groups, official, reference, core, controls, fe,
                       weights, strata, cluster, repweights, rep_type, rep_scale, rep_rscales,
                       rep_mse, subset, describe, named, verbose, fixed_reference, rep_rho)
+  p$model <- model
+  p$effect <- effect
+  if (model == "logit") {
+    if (!all(p$y %in% c(0, 1)))
+      stop("`model = \"logit\"` needs an outcome of 0 and 1.", call. = FALSE)
+    if (max(p$fe) > MAX_LOGIT_FE)
+      stop(sprintf("`model = \"logit\"` takes at most %d fixed-effect levels; this has %s.", MAX_LOGIT_FE,
+                   fmt_int(max(p$fe))), call. = FALSE)
+  }
   df_given <- !is.null(df)
   if (!df_given) {
     df <- if (is.null(p$rep)) p$des$n_clusters - p$des$n_strata else p$rep_df
@@ -320,18 +390,26 @@ boundary_check <- function(data = NULL, outcome, groups, official, reference = N
       fmt_int(nrow(Z)), fmt_int(length(p$y)), fmt_int(cells$nc),
       if (joint) "; estimating the covariance across definitions" else "")
   est <- estimate_all(p, cells, mom, Z, joint, key, verbose)
+  chk <- if (isTRUE(check)) check_direct(p, cells, Z, est)
+  small <- few_people(p, cells, Z, min_n) & !is.na(est$gap)
+  est <- blank_estimates(est, small, key)
   res <- results_table(cells, mom, Z, est, p)
   dfp <- if (!df_given && is.null(p$rep)) df_prepare(p, cells)
   at <- seq_len(match("t", names(res)))
   res <- cbind(res[at], df = if (is.null(dfp)) rep(df, nrow(res)) else pmin(df, df_definitions(dfp, Z)),
                res[-at])
+  if (any(small)) warn_small(sum(small), nrow(res), min_n)
+  lost <- is.na(res$gap) & !small & res$n_category > 0 & res$n_reference > 0
+  if (model == "logit" && any(lost))
+    warning(sprintf("%s of %s definitions have no logit estimate: ", fmt_int(sum(lost)), fmt_int(nrow(res))),
+            "everyone, or no one, on one side has the outcome, or membership cannot be told apart from the controls.",
+            call. = FALSE)
   if (is.na(res$gap[res$official]))
     warning("The official definition's gap cannot be estimated: its category or ",
-            "reference is empty, or they never share a fixed-effect cell.", call. = FALSE)
+            "reference is empty or below `min_n`, or they never share a fixed-effect cell.", call. = FALSE)
   jt <- if (joint) joint_draws(est$V, res, df)
-  gg <- group_gaps_est(p, cells, mom, dfp, df)
-  chk <- if (isTRUE(check)) check_direct(p, cells, Z, est)
-  store <- if (cells$nc * max(1, ncol(p$X))^2 <= 5e6)
+  gg <- group_gaps_est(p, cells, mom, dfp, df, min_n)
+  store <- if (model == "linear" && cells$nc * max(1, ncol(p$X))^2 <= 5e6)
     list(cells = cells[c("info", "nc", "L", "lev", "bits", "n")], mom = mom)
   out <- list(results = res, groups = p$groups, official = p$official, named = p$named,
               label = label, call = call,
@@ -342,12 +420,44 @@ boundary_check <- function(data = NULL, outcome, groups, official, reference = N
                           has_core = !is.null(core), n = length(p$y),
                           n_strata = p$des$n_strata, n_clusters = p$des$n_clusters,
                           dropped = p$dropped, aliased = p$aliased, joint = joint,
-                          fixed_reference = fixed_reference, df = df),
+                          fixed_reference = fixed_reference, df = df,
+                          model = model, effect = effect, min_n = min_n, n_small = sum(small)),
               group_gaps = gg$table, group_vcov = gg$V, vcov = est$V, vcov_key = est$Vkey, joint = jt, replicates = est$TH,
               store = store, check = chk,
               seconds = as.numeric(difftime(Sys.time(), t0, units = "secs")))
   class(out) <- "boundary_check"
   out
+}
+
+# definitions with fewer than min_n people of positive weight on either side
+few_people <- function(p, cells, Z, min_n) {
+  n <- tabulate(cells$cell[p$w > 0], cells$nc)
+  out <- logical(nrow(Z))
+  for (ch in chunks(nrow(Z), chunk_size(nrow(Z), cells$nc))) {
+    m <- def_membership(cells, Z[ch, , drop = FALSE])
+    out[ch] <- pmin(m$a %*% n, m$b %*% n) < min_n
+  }
+  out
+}
+
+# a gap that rests on a few people has a standard error that misses most of its
+# noise, so it is withheld everywhere, the joint band and the tests included
+blank_estimates <- function(est, small, key) {
+  if (!any(small)) return(est)
+  est$gap[small] <- est$se[small] <- NA
+  if (!is.null(est$V)) est$V[small, ] <- est$V[, small] <- NA
+  k <- small[key + 1]
+  est$Vkey[k, ] <- est$Vkey[, k] <- NA
+  if (!is.null(est$TH)) est$TH[, small] <- NA
+  est
+}
+
+warn_small <- function(n, of, min_n) {
+  w <- simpleWarning(sprintf(paste0("%s of %s definitions have fewer than %g people in the category or the ",
+                                    "reference and are not estimated: their standard errors would be too small. ",
+                                    "See `min_n`."), fmt_int(n), fmt_int(of), min_n))
+  class(w) <- c("whocounts_small", class(w))
+  warning(w)
 }
 
 resolve_joint <- function(joint, D, replicate) {
@@ -443,7 +553,7 @@ prepare_inputs <- function(data, outcome, groups, official, reference, core, con
   in_core <- if (is.null(core)) logical(n) else flag(core)
 
   y <- data[[outcome]]
-  if (!is.numeric(y)) stop("`outcome` must be a numeric column.", call. = FALSE)
+  if (!is.numeric(y) && !is.logical(y)) stop("`outcome` must be a numeric or TRUE/FALSE column.", call. = FALSE)
   y <- as.numeric(y)                               # integer columns overflow in the weighted sums
   if (is.null(weights) && !is.null(repweights))
     stop("Replicate weights need the full-sample weight too; set `weights`.", call. = FALSE)
@@ -508,7 +618,7 @@ prepare_inputs <- function(data, outcome, groups, official, reference, core, con
     mf <- suppressWarnings(stats::model.frame(controls, lapply(cdat, `[`, idx),
                                               na.action = stats::na.pass))   # NaN is caught below
     X <- stats::model.matrix(controls, mf)
-    X <- X[, colnames(X) != "(Intercept)", drop = FALSE]
+    X <- standardize(X[, colnames(X) != "(Intercept)", drop = FALSE])
     bad <- !is.finite(X)
     if (any(bad))
       stop(sprintf("`controls` gives non-finite values (NaN or Inf) in %s rows, in: %s. ",
@@ -619,6 +729,20 @@ check_named <- function(named, groups) {
                    paste(bad, collapse = ", ")), call. = FALSE)
   }
   lapply(named, function(d) unique(as.character(d)))
+}
+
+# Center and scale the controls. No gap depends on it, and without it a control
+# far from zero, such as a timestamp, looks constant next to its own size.
+standardize <- function(X) {
+  for (j in seq_len(ncol(X))) {
+    x <- X[, j]
+    if (!all(is.finite(x))) next                     # reported by the caller
+    size <- max(abs(x))
+    x <- x - mean(x)
+    s <- sqrt(mean(x * x))
+    X[, j] <- if (s > 1e-12 * size) x / s else 0
+  }
+  X
 }
 
 # Columns of X that survive within the fixed effects and are not collinear,

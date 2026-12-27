@@ -69,7 +69,7 @@ summary.boundary_check <- function(object, level = 0.95, scale = 1, digits = 2, 
               same = sum(cc == cc[o]), not_estimable = sum(!est), breakdown = bd,
               closest = closest, fragility = fragility, joint = joint, named = r[!is.na(r$name), , drop = FALSE],
               influence = if (is_complete(object)) group_influence(object), makeup = makeup,
-              n_possible = 2^length(object$groups))
+              n_possible = 2^length(object$groups), meaning = gap_meaning(object))
   class(out) <- "summary.boundary_check"
   out
 }
@@ -81,6 +81,7 @@ print.summary.boundary_check <- function(x, ...) {
   fs <- function(v) formatC(x$scale * v, digits = x$digits, format = "f")
   pct <- 100 * x$level
   o <- x$official
+  if (!is.null(x$meaning)) cat(x$meaning, "\n", sep = "")
   cat(sprintf("Official definition: %s (SE %s). Conclusion at the %g%% level: %s.\n",
               f(o$gap), fs(o$se), pct, x$official_conclusion))
   cat(sprintf("Definitions checked: %s. Gap ranges from %s to %s.\n",
@@ -92,10 +93,11 @@ print.summary.boundary_check <- function(x, ...) {
   cat(sprintf("The reference group %s.\n",
               if (isTRUE(x$fixed_reference)) "is the same rows under every definition" else
                 "changes with the definition: a group that is switched off joins it when its rows qualify"))
-  cat(sprintf("%s of %s agree with the official definition on sign and significance.\n",
-              fmt_int(x$same), fmt_int(x$n_definitions)))
+  if (is.na(o$gap)) cat("The official definition could not be estimated, so nothing is compared with it.\n") else
+    cat(sprintf("%s of %s agree with the official definition on sign and significance.\n",
+                fmt_int(x$same), fmt_int(x$n_definitions)))
   if (x$not_estimable)
-    cat(sprintf("%s could not be estimated (empty category or reference).\n", fmt_int(x$not_estimable)))
+    cat(sprintf("%s could not be estimated (empty or very small category or reference).\n", fmt_int(x$not_estimable)))
   by_diff <- identical(x$criterion, "difference")
   if (!is.null(x$breakdown)) {
     b <- x$breakdown
@@ -107,14 +109,14 @@ print.summary.boundary_check <- function(x, ...) {
                   100 * b$moved[i], f(b$gap[i]), b$conclusion[i]))
     if (!by_diff)
       cat("  (A change in significance is not a significant change; rerun with joint = TRUE to test differences.)\n")
-  } else if (by_diff) {
+  } else if (by_diff && !is.na(o$gap) && isTRUE(is.finite(x$fragility$max_moved))) {
     cat("No definition's gap differs from the official one by more than sampling noise.\n")
   } else if (!is.null(x$closest)) {
     cat(sprintf("No definition alters sign or significance. Closest: %s (%s, t = %.2f).\n",
                 x$closest$change, f(x$closest$gap), x$closest$t))
   }
   fr <- x$fragility
-  if (!is.null(fr))
+  if (!is.null(fr) && is.finite(fr$max_moved))
     cat(if (is.finite(fr$moved))
       sprintf("Border fragility: %.1f%% of the official category (see border_fragility()).
 ", 100 * fr$moved) else
@@ -176,6 +178,7 @@ print.boundary_check <- function(x, digits = 3, ...) {
               if (is.null(s$controls)) "no controls" else paste("controls", deparse1(s$controls)),
               if (length(s$fe)) paste("fixed effects", paste(s$fe, collapse = " x ")) else "no fixed effects",
               fmt_int(s$n), design))
+  if (!is.null(gap_meaning(x))) cat(gap_meaning(x), "\n", sep = "")
   cat(sprintf("Official definition (%s): gap %s (SE %s)\n",
               paste(c(if (s$has_core) "core", x$official), collapse = " + "), f(o$gap), f(o$se)))
   if (any(!is.na(r$gap))) {
@@ -441,12 +444,16 @@ breakdown <- function(x, level = 0.95, criterion = NULL, min_change = 0) {
 #' or larger number; it says nothing about reclassifications that no
 #' combination of the groups produces. `moved = Inf` does not show that the
 #' border cannot matter: it says that no definition examined, up to
-#' `max_moved`, differs by more than this sample can detect. It needs
+#' `max_moved`, differs by more than this sample can detect. A small sample
+#' detects little, so `Inf` is common there and is weak evidence of robustness. It needs
 #' `boundary_check(joint = TRUE)`.
 #'
 #' @param x A `boundary_check` object.
 #' @param level Confidence level that decides whether a difference is more
 #'   than sampling noise.
+#' @param min_change The smallest difference from the official gap that matters
+#'   to you, in units of the outcome (0.02 for two percentage points). A very
+#'   large sample can tell trivial differences from zero; this ignores them.
 #' @return A data frame with one row: `moved` (weighted people entering or
 #'   leaving, as a share of the official category), `n_changes` (border
 #'   decisions), `change` (in words), `gap`, `diff` (that gap minus the
@@ -464,10 +471,10 @@ breakdown <- function(x, level = 0.95, criterion = NULL, min_change = 0) {
 #'                       cluster = "household", verbose = FALSE)
 #' border_fragility(res)
 #' @export
-border_fragility <- function(x, level = 0.95) {
+border_fragility <- function(x, level = 0.95, min_change = 0) {
   if (!inherits(x, "boundary_check")) stop("`x` must come from boundary_check().", call. = FALSE)
   d <- diff_from_official(x)                       # stops without the joint covariance
-  b <- suppressMessages(breakdown(x, level, criterion = "difference"))
+  b <- suppressMessages(breakdown(x, level, criterion = "difference", min_change = min_change))
   r <- x$results
   looked <- !r$official & !is.na(d$diff) & d$se > 0
   most <- if (any(looked)) max(r$moved[looked]) else NA_real_
@@ -481,10 +488,10 @@ border_fragility <- function(x, level = 0.95) {
 
 #' How much each group moves the gap
 #'
-#' @param x A `boundary_check` object.
 #' It averages over all \eqn{2^K} definitions, so it stops on an object
 #' restricted by [keep_definitions()].
 #'
+#' @param x A `boundary_check` object.
 #' @return A data frame with one row per group: `in_official`, `at_official`
 #'   (the change in the gap from switching the group on, starting from the
 #'   official definition without it) and `average` (the mean gap over

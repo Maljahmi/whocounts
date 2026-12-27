@@ -1,6 +1,6 @@
 Package: whocounts
 Title: Test Whether a Finding Depends on Who Counts in a Group
-Version: 0.7.0
+Version: 0.8.0
 Authors@R:
     person("Mohamed", "Aljahmi", email = "maljahmi00@gmail.com",
            role = c("aut", "cre"))
@@ -9,8 +9,9 @@ Description: When a population category has a contested border (which
     Asian), a gap measured between that category and a reference group
     depends on where the border is drawn. Given K contested groups, the
     package estimates the gap under all 2^K in-or-out definitions as a
-    weighted least-squares coefficient, with optional controls and fixed
-    effects, and with design-based standard errors for stratified,
+    weighted least-squares coefficient or, for a binary outcome, as a
+    difference in probability or log odds ratio from a logit model, with
+    optional controls and fixed effects, and with design-based standard errors for stratified,
     clustered samples (the linearization estimator of the 'survey'
     package) or for replicate weights. The rows are read once, so hundreds
     of definitions take seconds to minutes. It reports the range of

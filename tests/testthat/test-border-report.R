@@ -176,8 +176,8 @@ test_that("the range sentence names largest and smallest gap when the signs agre
     if (all(g < 0)) expect_true(grepl("largest gap (farthest below zero)", s, fixed = TRUE))
     if (all(g > 0)) expect_true(grepl("smallest gap (closest to zero)", s, fixed = TRUE))
     if (any(g < 0) && any(g > 0)) expect_true(grepl("sign depends on the definition", s, fixed = TRUE))
-    expect_true(grepl("interval for the gap under", s, fixed = TRUE))
-    expect_false(grepl("interval for the lowest", s, fixed = TRUE))
+    expect_true(grepl("interval for the lowest gap, whichever definition has it", s, fixed = TRUE))
+    expect_false(grepl("interval for the gap under", s, fixed = TRUE))
   }
 })
 

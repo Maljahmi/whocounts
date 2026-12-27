@@ -31,6 +31,8 @@
 #' @param file A path ending in `.md`. If given, the text and the markdown
 #'   table are written there and a message says so. Any other extension is an
 #'   error.
+#' @param min_change As in [border_fragility()]: ignore differences from the
+#'   official gap smaller than this, in units of the outcome (before `scale`).
 #' @return An object of class `border_report`: a list with `text` (a character
 #'   vector of sentences), `table` (the data frame from [definition_table()]),
 #'   `x` (the result), and the arguments `scale`, `digits`, `unit` and
@@ -47,7 +49,8 @@
 #'                       cluster = "household", verbose = FALSE)
 #' border_report(res, scale = 100, unit = "log points x 100")
 #' @export
-border_report <- function(x, scale = 1, digits = 2, unit = NULL, group_labels = NULL, file = NULL) {
+border_report <- function(x, scale = 1, digits = 2, unit = NULL, group_labels = NULL, file = NULL,
+                          min_change = 0) {
   if (!inherits(x, "boundary_check")) stop("`x` must come from boundary_check().", call. = FALSE)
   if (!is.numeric(scale) || length(scale) != 1 || is.na(scale))
     stop("`scale` must be a single number.", call. = FALSE)
@@ -96,7 +99,7 @@ border_report <- function(x, scale = 1, digits = 2, unit = NULL, group_labels = 
         formatC(tab$low[1], format = "f", digits = digits), " to ",
         formatC(tab$high[1], format = "f", digits = digits), ").")
   } else {
-    add("The official definition could not be estimated (empty category or reference).")
+    add("The official definition could not be estimated (empty or very small category or reference).")
   }
   if (!is.null(x$compare)) {
     add("The ", length(x$compare$definitions), " definitions you supplied were compared (",
@@ -105,7 +108,8 @@ border_report <- function(x, scale = 1, digits = 2, unit = NULL, group_labels = 
   if (restricted && is.null(x$compare))
     add("The result is restricted to ", fmt_int(nrow(r)), " of them by keep_definitions(); counts, the band and the test cover these only.")
   if (nrow(r) > n_est)
-    add(fmt_int(nrow(r) - n_est), " could not be estimated (empty category or reference).")
+    add(fmt_int(nrow(r) - n_est), " could not be estimated (empty category or reference",
+        if (isTRUE(x$spec$n_small > 0)) paste0(", or fewer than ", x$spec$min_n, " people in one"), ").")
 
   if (n_est < 2) {
     if (n_est == 1)
@@ -128,9 +132,9 @@ border_report <- function(x, scale = 1, digits = 2, unit = NULL, group_labels = 
     }
     if (!is.null(x$joint)) {
       rg <- range_ci(x, level)
-      add("Allowing for the search over definitions, the ", 100 * level, "% interval for the gap under ",
-          def_name(r$code[lo]), " is [", fmt(rg$low[1]), ", ", fmt(rg$high[1]), "] and under ",
-          def_name(r$code[hi]), " is [", fmt(rg$low[2]), ", ", fmt(rg$high[2]), "]", u, ".")
+      add("Allowing for the search over definitions, the ", 100 * level, "% interval for the lowest gap, ",
+          "whichever definition has it, is [", fmt(rg$low[1]), ", ", fmt(rg$high[1]), "] and for the highest gap [",
+          fmt(rg$low[2]), ", ", fmt(rg$high[2]), "]", u, ".")
     }
     if (est[o]) {
       cc <- conclusion(r$gap, r$se, crit_value(level, def_df(x)), "x")
@@ -144,14 +148,16 @@ border_report <- function(x, scale = 1, digits = 2, unit = NULL, group_labels = 
           " (SE ", fmt(b$se), ") for ", def_name(b$code), "; joint ", fmt_p(b$p), " over ",
           fmt_int(b$n), if (b$n == 1) " definition." else " definitions.")
     if (!is.null(x$vcov) && est[o]) {
-      fr <- border_fragility(x, level)
+      fr <- border_fragility(x, level, min_change)
+      least <- if (min_change > 0) paste0(" and by at least ", fmt(min_change), u) else ""
       if (is.finite(fr$moved)) {
-        add("The smallest reclassification that moves the gap by more than sampling noise is ",
+        add("The smallest reclassification that moves the gap by more than sampling noise", least, " is ",
             relabel(fr$change), ", which moves ", sprintf("%.1f%%", 100 * fr$moved),
             " of the official category; the gap becomes ", fmt(fr$gap), u, ".")
       } else if (is.finite(fr$max_moved)) {
-        add("No definition examined moved the gap by more than sampling noise, up to ",
-            sprintf("%.1f%%", 100 * fr$max_moved), " of the category.")
+        add("No definition examined moved the gap by more than sampling noise", least, ", up to ",
+            sprintf("%.1f%%", 100 * fr$max_moved), " of the category. In a small sample this can mean only that ",
+            "the data cannot tell.")
       } else {
         add("No other definition could be compared with the official one.")
       }
@@ -165,6 +171,14 @@ border_report <- function(x, scale = 1, digits = 2, unit = NULL, group_labels = 
           "(joint = FALSE, or fewer than two estimable definitions).")
   }
 
+  if (!is.null(gap_meaning(x))) {
+    add(gap_meaning(x))
+    if (identical(x$spec$effect, "log_odds") && est[o]) {
+      or <- exp(r$gap[o] + c(0, -1, 1) * crit_value(level, def_df(x)[o]) * r$se[o])
+      add(sprintf("Under the official definition the odds ratio is %.2f (%g%% interval %.2f to %.2f).",
+                  or[1], 100 * level, or[2], or[3]))
+    }
+  }
   add(if (isTRUE(x$spec$fixed_reference))
         "The reference group is the same people under every definition." else
         "The reference group changes with the definition: a group that is switched off joins it when its rows qualify.")

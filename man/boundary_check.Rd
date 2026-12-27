@@ -31,14 +31,17 @@ boundary_check(
   label = "category",
   check = TRUE,
   verbose = TRUE,
-  design = NULL
+  design = NULL,
+  model = c("linear", "logit"),
+  effect = c("difference", "log_odds"),
+  min_n = 10
 )
 }
 \arguments{
 \item{data}{A data frame with one row per person or unit. May be left out
 when \code{design} is given.}
 
-\item{outcome}{Name of the numeric outcome column.}
+\item{outcome}{Name of the outcome column, numeric or TRUE/FALSE.}
 
 \item{groups}{Names of logical (or 0/1) columns, one per contested group:
 \code{TRUE} if the row belongs to that group. The column names become the
@@ -128,6 +131,17 @@ the fast algebra disagrees.}
 \item{design}{A survey design from the 'survey' package, in place of
 \code{weights}, \code{strata}, \code{cluster}, and the replicate arguments; see Survey
 design objects.}
+
+\item{model}{\code{"linear"} (the default) or, for a 0/1 outcome, \code{"logit"}; see
+Logit models.}
+
+\item{effect}{With \code{model = "logit"}, what each gap is: \code{"difference"} (the
+default), the average difference in predicted probability, or
+\code{"log_odds"}, the coefficient, whose exponential is the odds ratio.}
+
+\item{min_n}{Smallest number of people (rows with positive weight) the
+category and the reference must each have. A definition below it is not
+estimated, with a warning; see Small groups.}
 }
 \value{
 An object of class \code{boundary_check}: a list whose \code{results} element
@@ -154,7 +168,8 @@ any, the direct refits (\code{check}), and the settings used. See
 and estimates the gap between the category and a reference group under
 every resulting definition: \eqn{2^K} definitions for \eqn{K} contested
 groups. Each gap is the coefficient on category membership in a weighted
-least-squares regression of \code{outcome}, with optional controls and fixed
+least-squares regression of \code{outcome} (or, for a 0/1 outcome, comes from a
+logit model if you ask for one), with optional controls and fixed
 effects, and has a design-based standard error for stratified, clustered
 samples or for replicate weights.
 }
@@ -224,6 +239,32 @@ rescaled (for example, a subsample's weights multiplied up), rescale the
 replicate weights the same way.
 }
 
+\section{Logit models}{
+
+With \code{model = "logit"}, each definition gets its own weighted logistic
+regression of the 0/1 outcome on membership, the controls and the fixed
+effects (as indicators, at most 50 levels). With \code{effect = "difference"}
+the gap is the average, over the people in that definition's sample, of the
+predicted probability if in the category minus the predicted probability if
+not, holding their controls as they are. This is on the same scale as the
+linear model's gap. With \code{effect = "log_odds"} it is the coefficient;
+\code{tidy_boundary(exponentiate = TRUE)} gives odds ratios.
+
+Prefer the difference when you compare definitions. With controls, an odds
+ratio also moves with how much outcome variation is left unexplained, so two
+definitions can have different odds ratios although the probabilities differ
+by the same amount (Mood, 2010).
+
+Standard errors use the same design as the linear model. For the difference
+they include the sampling of the people averaged over, so they can be a
+little different from software that treats those people as fixed. A
+definition in which everyone, or no one, on one side has the outcome has no
+finite odds ratio and is reported as not estimable. Every definition is
+fitted separately, so this is slower than the linear model, most of all with
+many replicate weights and controls that take many values. The by-side part of
+\code{\link[=decompose_change]{decompose_change()}} is not available.
+}
+
 \section{Survey design objects}{
 
 \code{design} takes a design from \code{survey::svydesign()} or a replicate design
@@ -268,6 +309,18 @@ replicates minus one, as \code{survey::degf()} counts them. With bootstrap or
 balanced repeated replicates of few clusters the rank, and so the degrees
 of freedom, is far below the number of replicates. (Before 0.6.0 it was
 always replicates minus one.) Setting \code{df} uses that number everywhere.
+}
+
+\section{Small groups}{
+
+The standard error of a gap for a group of one is too small, because one
+person shows no variation, and with a handful of people it is still too
+small. In simulations with no true gap, a group of one was "significant" at
+the 5\% level in most samples, and it carried the joint tests with it. So
+definitions with fewer than \code{min_n} people on either side are left out: their
+gaps are \code{NA}, and the band and tests skip them. The default of 10 removes the
+worst cases, not every distortion; with 10 to 30 people read the result with
+care. \code{min_n = 1} estimates everything, as versions before 0.8.0 did.
 }
 
 \section{Joint inference}{
@@ -321,6 +374,12 @@ boundary_check(d, outcome = "logwage", groups = contested,
                official = c("Delta", "Hills"), reference = "white",
                core = "core", strata = "stratum", cluster = "household",
                verbose = FALSE)
+
+# A 0/1 outcome with a logit model: gaps are differences in probability
+six <- c("hearing", "vision", "cognitive", "ambulatory", "selfcare", "independent")
+boundary_check(acs_disability, "employed", groups = six[1:3], official = six[1:3],
+               fixed_reference = TRUE, controls = ~ age + sex, weights = "PWGTP",
+               model = "logit", verbose = FALSE)
 }
 \references{
 Korn, E. L., and Graubard, B. I. (1999). \emph{Analysis of
@@ -333,6 +392,10 @@ applicants. \emph{Econometrica}, 66(2), 249--288.
 Aronow, P. M., and Samii, C. (2016). Does regression produce
 representative estimates of causal effects? \emph{American Journal of
 Political Science}, 60(1), 250--267.
+
+Mood, C. (2010). Logistic regression: Why we cannot do what we think we
+can do, and what we can do about it. \emph{European Sociological Review},
+26(1), 67--82.
 
 Sloczynski, T. (2022). Interpreting OLS estimands when treatment effects
 are heterogeneous: Smaller groups get larger weights. \emph{Review of

@@ -88,6 +88,7 @@ compare_definitions <- function(data = NULL, outcome, definitions, reference = N
   keep <- rep(TRUE, n)
   if (!is.null(sub)) {
     keep <- if (is.character(sub) && length(sub) == 1) data[[sub]] else sub
+    if (is.numeric(keep) && all(keep %in% c(0, 1, NA))) keep <- keep == 1
     if (!is.logical(keep) || length(keep) != n)
       stop("`subset` must be a logical column name or a logical vector.", call. = FALSE)
     keep <- keep %in% TRUE
@@ -165,8 +166,16 @@ compare_definitions <- function(data = NULL, outcome, definitions, reference = N
                  named = named, label = label, verbose = FALSE), dots)
   if (is.null(reference) && is.null(args$fixed_reference)) args$fixed_reference <- TRUE
   if (is.null(args$joint)) args$joint <- TRUE
-  res <- do.call(boundary_check, args)
+  # small in-between definitions are dropped anyway; warn only about the supplied ones
+  res <- withCallingHandlers(do.call(boundary_check, args),
+                             whocounts_small = function(w) invokeRestart("muffleWarning"))
+  lost <- res$spec$dropped[res$spec$dropped > 0]
+  if (isTRUE(verbose) && length(lost))
+    message("Of these, rows left out for missing values: ",
+            paste(sprintf("%s (%s)", fmt_int(lost), names(lost)), collapse = ", "), ".")
   res <- keep_definitions(res, as.list(nm))
+  tiny <- is.na(res$results$gap) & pmin(res$results$n_category, res$results$n_reference) < res$spec$min_n
+  if (any(tiny)) warn_small(sum(tiny), nrow(res$results), res$spec$min_n)
   res$compare <- list(definitions = cols, labels = stats::setNames(gsub("_", " ", c(groups, if (has_core) cname[[as.character(core_p)]])),
                                                                   c(groups, if (has_core) cname[[as.character(core_p)]])),
                       cells = stats::setNames(count[all_p + 1], cname[as.character(all_p)]),

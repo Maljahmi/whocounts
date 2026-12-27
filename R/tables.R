@@ -14,6 +14,10 @@
 #' @param joint If `TRUE`, the intervals are the joint band of
 #'   [confint()][confint.boundary_check] rather than pointwise intervals. It
 #'   needs `boundary_check(joint = TRUE)`.
+#' @param exponentiate If `TRUE`, return odds ratios: `estimate`, `conf.low`
+#'   and `conf.high` are exponentials, and `std.error` stays on the log odds
+#'   scale, as in 'broom'. Only for `boundary_check(model = "logit", effect =
+#'   "log_odds")`.
 #' @param ... Not used.
 #' @return `tidy_boundary()` returns a data frame with one row per definition,
 #'   ordered by code: `term` (the definition in words; `"no groups"` for the
@@ -39,14 +43,17 @@
 #' head(tidy_boundary(res))
 #' glance_boundary(res)
 #' @export
-tidy_boundary <- function(x, conf.level = 0.95, joint = FALSE) {
+tidy_boundary <- function(x, conf.level = 0.95, joint = FALSE, exponentiate = FALSE) {
   if (!inherits(x, "boundary_check")) stop("`x` must come from boundary_check().", call. = FALSE)
+  if (isTRUE(exponentiate) && !identical(x$spec$effect, "log_odds"))
+    stop("`exponentiate = TRUE` needs a result from model = \"logit\", effect = \"log_odds\".", call. = FALSE)
+  to <- if (isTRUE(exponentiate)) exp else identity
   r <- x$results
   ci <- confint(x, level = conf.level, joint = joint)
   df <- def_df(x)
-  data.frame(term = term_labels(x, r$code), code = r$code, estimate = r$gap, std.error = r$se,
+  data.frame(term = term_labels(x, r$code), code = r$code, estimate = to(r$gap), std.error = r$se,
              statistic = r$t, df = df, p.value = 2 * stats::pt(-abs(r$t), df),
-             conf.low = ci$low, conf.high = ci$high, stringsAsFactors = FALSE)
+             conf.low = to(ci$low), conf.high = to(ci$high), stringsAsFactors = FALSE)
 }
 
 #' @rdname tidy_boundary
@@ -67,8 +74,8 @@ glance_boundary <- function(x) {
 
 #' @rdname tidy_boundary
 #' @exportS3Method generics::tidy
-tidy.boundary_check <- function(x, conf.level = 0.95, joint = FALSE, ...) {
-  tidy_boundary(x, conf.level = conf.level, joint = joint)
+tidy.boundary_check <- function(x, conf.level = 0.95, joint = FALSE, exponentiate = FALSE, ...) {
+  tidy_boundary(x, conf.level = conf.level, joint = joint, exponentiate = exponentiate)
 }
 
 #' @rdname tidy_boundary

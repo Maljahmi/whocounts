@@ -134,6 +134,6 @@ test_that("design cannot be combined with the column arguments", {
 test_that("design is the last argument, so positional calls are unchanged", {
   f <- names(formals(boundary_check))
   expect_identical(f[1:5], c("data", "outcome", "groups", "official", "reference"))
-  expect_identical(f[length(f)], "design")
+  expect_identical(tail(f, 4), c("design", "model", "effect", "min_n"))
   expect_error(do.call(boundary_check, base), "data")
 })
