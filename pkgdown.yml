@@ -1,0 +1,12 @@
+pandoc: 3.8.3
+pkgdown: 2.2.1
+pkgdown_sha: ~
+articles:
+  by-field: by-field.html
+  disability: disability.html
+  overlapping-markers: overlapping-markers.html
+  whocounts: whocounts.html
+last_built: 2026-12-27T06:55Z
+urls:
+  reference: https://maljahmi.github.io/whocounts/reference
+  article: https://maljahmi.github.io/whocounts/articles

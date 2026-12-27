@@ -1,0 +1,99 @@
+# Changelog
+
+## whocounts 0.6.0
+
+- The package was called boundaryrobust before this version. Only the
+  package name changed (library calls,
+  [`vignette("whocounts")`](https://maljahmi.github.io/whocounts/articles/whocounts.md),
+  `citation("whocounts")`, and the options `whocounts.block_rows` and
+  `whocounts.chunk_defs`); all function and class names are as before.
+  Earlier entries below keep the old name.
+- [`border_report()`](https://maljahmi.github.io/whocounts/reference/border_report.md)
+  states the range as the largest and smallest gap when both are on the
+  same side of zero (for example “largest gap (farthest below zero)”),
+  and names the definition for each interval.
+- [`border_report()`](https://maljahmi.github.io/whocounts/reference/border_report.md)
+  says which design features the standard errors used: strata and
+  clusters, clusters only, strata only, or neither.
+- New DESCRIPTION title: “Test Whether a Finding Depends on Who Counts
+  in a Group”.
+- The Related work section describes specr, multiverse, speccurvieR and
+  fitting one model per definition by hand more fully, and the README no
+  longer calls definitions “reasonable”.
+- With replicate weights the default degrees of freedom are now the rank
+  of the replicate-weight matrix minus 1, as in
+  [`survey::degf()`](https://rdrr.io/pkg/survey/man/svychisq.html), not
+  replicates minus 1. This widens intervals for bootstrap and similar
+  replicates built from few clusters; nothing changes when the rank
+  equals the number of replicates (the 80 weights of `acs_disability`
+  give 79, as before). Estimates and standard errors do not change. `df`
+  still overrides. In the simulation’s 20-cluster bootstrap designs,
+  joint coverage rose from 88.0-92.0% to 91.8-94.0% and the border
+  test’s size fell from 7.2-12.8% to 3.4-7.2%.
+- New
+  [`border_report()`](https://maljahmi.github.io/whocounts/reference/border_report.md):
+  one call that turns a result into plain sentences (official gap, range
+  with
+  [`range_ci()`](https://maljahmi.github.io/whocounts/reference/range_ci.md)
+  intervals, agreement, border test, fragility, reference rule,
+  standard-error method) and a table;
+  [`print()`](https://rdrr.io/r/base/print.html) shows them,
+  [`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws the
+  curve, and `file = "report.md"` writes them. It computes nothing new,
+  and says in one sentence what it leaves out when there is no joint
+  covariance. Existing results are unchanged.
+- New
+  [`border_fragility()`](https://maljahmi.github.io/whocounts/reference/border_fragility.md):
+  the smallest share of the official category whose reclassification
+  moves the gap by more than sampling noise.
+  [`glance_boundary()`](https://maljahmi.github.io/whocounts/reference/tidy_boundary.md)
+  gains a `fragility` column and
+  [`summary()`](https://rdrr.io/r/base/summary.html) a line.
+- New
+  [`average_gap()`](https://maljahmi.github.io/whocounts/reference/average_gap.md):
+  the gap averaged over definitions, weighted by each group’s
+  probability of belonging, with its standard error from the joint
+  covariance.
+- New
+  [`range_ci()`](https://maljahmi.github.io/whocounts/reference/range_ci.md):
+  intervals for the smallest and largest gap over all definitions, from
+  the joint band; valid whenever the band covers, and conservative.
+- For categories defined by a cutoff:
+  [`cut_groups()`](https://maljahmi.github.io/whocounts/reference/cut_groups.md)
+  cuts a continuous variable into bands,
+  [`nested_definitions()`](https://maljahmi.github.io/whocounts/reference/nested_definitions.md)
+  lists the nested definitions, and
+  [`keep_definitions()`](https://maljahmi.github.io/whocounts/reference/keep_definitions.md)
+  restricts a result to chosen definitions, recomputing the joint band
+  and border test. On a restricted result
+  [`group_influence()`](https://maljahmi.github.io/whocounts/reference/group_influence.md)
+  and
+  [`average_gap()`](https://maljahmi.github.io/whocounts/reference/average_gap.md)
+  stop, and
+  [`decompose_change()`](https://maljahmi.github.io/whocounts/reference/decompose_change.md)
+  stops unless every definition in between is kept. The main vignette
+  has a worked section.
+- New `validation/cross_field.md` and an “On real data” section in the
+  README: the check on seven borders (disability, diabetes, obesity
+  cutoff, poverty line, unemployment definitions, American Indian and
+  Alaska Native, Hispanic origin) in public-domain Census and CDC data.
+  The unemployment row’s standard errors are approximate.
+- New `validation/replications.md`, `replicate_evangelical_gss.R` and
+  `replicate_disability_nhis.R`: two published results rebuilt from
+  public files. The GSS 2016 party-identification difference between the
+  two evangelical definitions is 0.28 against the corrigendum’s 0.26
+  (approximate); the NHIS disability sample could not be rebuilt exactly
+  (0.3% over the report), and the package version is run on that close
+  rebuild and labeled as not matched.
+- New GitHub workflows (R CMD check, pkgdown), `_pkgdown.yml`,
+  `CONTRIBUTING.md` and a bug report template. None is part of the built
+  package.
+- Documentation: the README is rewritten for readers outside the
+  author’s field (about 750 words besides code and tables) and opens
+  with the disability example; the long checks, speed, estimator and
+  related-work sections moved to `validation/README.md`. New vignette
+  [`vignette("by-field")`](https://maljahmi.github.io/whocounts/articles/by-field.md)
+  with a guide per field (health, economics, demography and political
+  science), and a checklist “For your methods section” in
+  [`vignette("disability")`](https://maljahmi.github.io/whocounts/articles/disability.md).
+  No code changed.

@@ -1,0 +1,283 @@
+# whocounts
+
+Many findings compare one group with everyone else: people with a
+disability, people in poverty, the unemployed, Hispanic Americans.
+Someone had to decide who counts as being in the group. `whocounts`
+tests whether a finding depends on that decision: it measures the gap
+under every version of it that you list and shows how far the answer
+moves.
+
+## An example: who counts as disabled?
+
+The American Community Survey asks about six kinds of difficulty
+(hearing, vision, cognitive, ambulatory, self-care, independent living).
+The Census Bureau counts a person as having a disability if any answer
+is yes. Other work counts only some. `acs_disability`, shipped with the
+package, is Maine in 2024, ages 25 to 61. Six yes/no questions give 64
+definitions.
+
+``` r
+
+library(whocounts)
+six <- c("hearing", "vision", "cognitive", "ambulatory", "selfcare", "independent")
+res <- boundary_check(acs_disability, outcome = "employed", groups = six, official = six,
+                      fixed_reference = TRUE, controls = ~ age + I(age^2) + sex + educ,
+                      weights = "PWGTP", repweights = paste0("PWGTP", 1:80), rep_type = "sdr",
+                      label = "disability")
+```
+
+``` r
+
+border_report(res, scale = 100, digits = 1, unit = "percentage points")
+#> The official definition (hearing + vision + cognitive + ambulatory + selfcare + independent) gives a gap of -33.0 percentage points (SE 2.7; 95% interval -38.4 to -27.7).
+#> The gap was estimated under 63 of 64 possible definitions.
+#> 1 could not be estimated (empty category or reference).
+#> Over these definitions the largest gap (farthest below zero) is -68.8 (selfcare) and the smallest (closest to zero) is -19.4 percentage points (hearing).
+#> Allowing for the search over definitions, the 95% interval for the gap under selfcare is [-81.7, -55.8] and under hearing is [-34.6, -4.1] percentage points.
+#> 63 of 63 estimated definitions agree with the official definition on sign and significance at the 95% level, the official one included.
+#> Border test: the largest difference from the official definition is -23.2 percentage points (SE 2.8) for selfcare + independent; joint p < 0.0001 over 62 definitions.
+#> The smallest reclassification that moves the gap by more than sampling noise is drop hearing, which moves 13.7% of the official category; the gap becomes -36.7 percentage points.
+#> The reference group is the same people under every definition.
+#> Standard errors use 80 replicate weights, with 79 degrees of freedom for the official definition.
+#>
+#> | Definition | Gap | SE | 95% CI | People moved (%) |
+#> |:--|--:|--:|--:|--:|
+#> | official | -33.0 | 2.7 | [-38.4, -27.7] | 0.0 |
+```
+
+``` r
+
+plot(res, scale = 100, ylab = "Employment gap, percentage points",
+     group_labels = c(hearing = "Hearing", vision = "Vision", cognitive = "Cognitive",
+                      ambulatory = "Ambulatory", selfcare = "Self-care",
+                      independent = "Independent living"))
+```
+
+![The employment gap under each of the 64 definitions of disability,
+sorted, with pointwise intervals and the joint band, above a grid of the
+difficulties each definition
+counts](reference/figures/README-disability.png)
+
+The employment gap under each of the 64 definitions of disability,
+sorted, with pointwise intervals and the joint band, above a grid of the
+difficulties each definition counts
+
+Under the Census definition (all six difficulties) the adjusted
+employment rate is 33.0 percentage points lower than for people with
+none. Over the 63 definitions that can be estimated, the gap runs from
+19.4 to 68.8 points lower, and dropping hearing alone moves it by more
+than sampling noise. `border_report(res, file = "report.md")` writes the
+sentences and table to a file. This describes one state and one year; it
+is not the effect of disability on work.
+
+## Is this for you?
+
+If your finding compares a group with everyone else and the group’s
+border is a choice, yes. Each field has a guide,
+[`vignette("by-field")`](https://maljahmi.github.io/whocounts/articles/by-field.md),
+with the calls and the checked results
+([vignettes/by-field.Rmd](https://maljahmi.github.io/whocounts/vignettes/by-field.Rmd)).
+
+- **Health:** which markers count as diabetes? Where is the BMI cutoff
+  for obesity?
+- **Economics:** where is the poverty line? Which workers count as
+  unemployed (U-3 or U-6)?
+- **Demography:** which combinations of race and origin count as
+  American Indian and Alaska Native?
+- **Political science:** which origins count as Hispanic, or as Middle
+  Eastern and North African?
+
+Not for you if:
+
+- your model is a logit or reports odds ratios (linear models only);
+- what you doubt is the choice of controls, not of group (use a
+  specification-curve tool, or run
+  [`boundary_check()`](https://maljahmi.github.io/whocounts/reference/boundary_check.md)
+  once per model);
+- you have more than 12 contested groups and want the joint band (the
+  limit is 20 groups, without the band).
+
+The package was built for a study of how the border of the Middle
+Eastern and North African category changes earnings gaps in the American
+Community Survey, where nine groups give 512 definitions.
+
+## Installation
+
+``` r
+
+# install.packages("remotes")
+remotes::install_github("Maljahmi/whocounts")
+```
+
+## How to read the output
+
+- **Gap:** the difference in the outcome between the group and the
+  reference, after any controls.
+- **Official definition:** the definition your field or agency uses.
+  Every other definition is compared with it.
+- **Joint band:** a confidence band that covers the gap under every
+  definition at once. It is wider than each definition’s own interval,
+  because it allows for having looked at all of them.
+- **Border test:** asks whether any definition’s gap differs from the
+  official one by more than sampling noise.
+- **Fragility:** the smallest share of the official group that would
+  have to be reclassified to move the gap by more than sampling noise.
+  “Robust up to 32%” means no definition searched moves it by that much,
+  up to 32%.
+
+## Functions
+
+| Function | What it gives |
+|:---|:---|
+| [`boundary_check()`](https://maljahmi.github.io/whocounts/reference/boundary_check.md) | The gap and standard error under every definition, with the covariance across them |
+| [`border_report()`](https://maljahmi.github.io/whocounts/reference/border_report.md) | One call: the main results as plain sentences and a table, optionally written to a `.md` file |
+| [`summary()`](https://rdrr.io/r/base/summary.html), [`plot()`](https://rdrr.io/r/graphics/plot.default.html) | The range, the joint band, the border test; a specification curve |
+| [`border_fragility()`](https://maljahmi.github.io/whocounts/reference/border_fragility.md) | The smallest reclassification that moves the gap by more than sampling noise |
+| [`average_gap()`](https://maljahmi.github.io/whocounts/reference/average_gap.md), [`range_ci()`](https://maljahmi.github.io/whocounts/reference/range_ci.md) | The gap averaged over definitions; intervals for the smallest and largest gap |
+| [`contrast()`](https://maljahmi.github.io/whocounts/reference/contrast.md), [`decompose_change()`](https://maljahmi.github.io/whocounts/reference/decompose_change.md) | The difference between two definitions; why the gap moves between them |
+| [`breakdown()`](https://maljahmi.github.io/whocounts/reference/breakdown.md), [`breakdown_frontier()`](https://maljahmi.github.io/whocounts/reference/breakdown_frontier.md), [`group_influence()`](https://maljahmi.github.io/whocounts/reference/group_influence.md), [`group_gaps()`](https://maljahmi.github.io/whocounts/reference/group_gaps.md) | Which groups matter and how far the border must move |
+| [`definition_table()`](https://maljahmi.github.io/whocounts/reference/definition_table.md), [`tidy_boundary()`](https://maljahmi.github.io/whocounts/reference/tidy_boundary.md), [`glance_boundary()`](https://maljahmi.github.io/whocounts/reference/tidy_boundary.md), [`confint()`](https://rdrr.io/r/stats/confint.html), [`vcov()`](https://rdrr.io/r/stats/vcov.html) | Tables and intervals for a paper |
+| [`cut_groups()`](https://maljahmi.github.io/whocounts/reference/cut_groups.md), [`nested_definitions()`](https://maljahmi.github.io/whocounts/reference/nested_definitions.md), [`keep_definitions()`](https://maljahmi.github.io/whocounts/reference/keep_definitions.md) | Categories defined by a cutoff (a poverty line, a BMI cutoff) |
+| [`in_any()`](https://maljahmi.github.io/whocounts/reference/in_any.md) | Membership when a person can qualify through several variables |
+
+[`vignette("whocounts")`](https://maljahmi.github.io/whocounts/articles/whocounts.md)
+walks through every function on simulated data.
+[`vignette("overlapping-markers")`](https://maljahmi.github.io/whocounts/articles/overlapping-markers.md)
+is a worked example with a 0/1 outcome and replicate weights.
+[`vignette("disability")`](https://maljahmi.github.io/whocounts/articles/disability.md)
+is the example above in full, with a checklist for a methods section.
+
+## Limits
+
+- 2^K definitions are 2^K tests. Report the whole range or the joint
+  band, not the definition you prefer.
+- Up to 20 groups; the covariance across definitions, and so the joint
+  band, stops at 12 (4,096 definitions). Splitting a group doubles the
+  number of definitions.
+- Linear models only. `fe` takes one fixed-effect dimension.
+- Few clusters are a problem. A category that sits in few clusters gets
+  wider intervals, from its own degrees of freedom (clusters minus
+  strata for every definition, as before 0.3.2, covered the true gap
+  only 88.9% of the time in one simulation). With 20 clusters the joint
+  band covered as little as 90.4%.
+- With controls, a gap is a regression coefficient, which weights groups
+  by more than their population shares. `fixed_reference = TRUE` holds
+  the reference still. See “What the gap averages” in
+  [`?boundary_check`](https://maljahmi.github.io/whocounts/reference/boundary_check.md).
+- Public files without a sample design, such as the CPS basic monthly
+  file, give only approximate standard errors.
+
+What the package estimates, how it was checked (against
+[`survey::svyglm()`](https://rdrr.io/pkg/survey/man/svyglm.html) and
+simulations, including 88.9% under-coverage and the approximate CPS
+standard errors), speed, and related work are in
+[validation/README.md](https://maljahmi.github.io/whocounts/validation/README.md).
+The check on seven borders in U.S. government data is in
+[validation/cross_field.md](https://maljahmi.github.io/whocounts/validation/cross_field.md).
+
+## Citation
+
+``` r
+
+citation("whocounts")
+```
+
+# Package index
+
+## Estimate every definition
+
+- [`boundary_check()`](https://maljahmi.github.io/whocounts/reference/boundary_check.md)
+  : Estimate a gap under every way of drawing a category's border
+- [`in_any()`](https://maljahmi.github.io/whocounts/reference/in_any.md)
+  : Flag rows where any of several columns takes one of the given values
+
+## Report the results
+
+- [`border_report()`](https://maljahmi.github.io/whocounts/reference/border_report.md)
+  [`print(`*`<border_report>`*`)`](https://maljahmi.github.io/whocounts/reference/border_report.md)
+  [`plot(`*`<border_report>`*`)`](https://maljahmi.github.io/whocounts/reference/border_report.md)
+  : A plain report of one result, in one call
+- [`summary(`*`<boundary_check>`*`)`](https://maljahmi.github.io/whocounts/reference/summary.boundary_check.md)
+  [`print(`*`<summary.boundary_check>`*`)`](https://maljahmi.github.io/whocounts/reference/summary.boundary_check.md)
+  [`print(`*`<boundary_check>`*`)`](https://maljahmi.github.io/whocounts/reference/summary.boundary_check.md)
+  [`as.data.frame(`*`<boundary_check>`*`)`](https://maljahmi.github.io/whocounts/reference/summary.boundary_check.md)
+  [`coef(`*`<boundary_check>`*`)`](https://maljahmi.github.io/whocounts/reference/summary.boundary_check.md)
+  : Summarize, print, or extract a boundary check
+- [`plot(`*`<boundary_check>`*`)`](https://maljahmi.github.io/whocounts/reference/plot.boundary_check.md)
+  : Plot every definition's gap
+- [`definition_table()`](https://maljahmi.github.io/whocounts/reference/definition_table.md)
+  : A table of definitions for a paper
+- [`tidy_boundary()`](https://maljahmi.github.io/whocounts/reference/tidy_boundary.md)
+  [`glance_boundary()`](https://maljahmi.github.io/whocounts/reference/tidy_boundary.md)
+  [`tidy(`*`<boundary_check>`*`)`](https://maljahmi.github.io/whocounts/reference/tidy_boundary.md)
+  [`glance(`*`<boundary_check>`*`)`](https://maljahmi.github.io/whocounts/reference/tidy_boundary.md)
+  : One row per definition, in the broom style
+- [`confint(`*`<boundary_check>`*`)`](https://maljahmi.github.io/whocounts/reference/confint.boundary_check.md)
+  : Confidence intervals for every definition, pointwise or joint
+- [`vcov(`*`<boundary_check>`*`)`](https://maljahmi.github.io/whocounts/reference/vcov.boundary_check.md)
+  : Covariance of the gaps across definitions
+
+## Compare definitions
+
+- [`contrast()`](https://maljahmi.github.io/whocounts/reference/contrast.md)
+  : The difference in the gap between two definitions
+- [`decompose_change()`](https://maljahmi.github.io/whocounts/reference/decompose_change.md)
+  [`print(`*`<boundary_decomposition>`*`)`](https://maljahmi.github.io/whocounts/reference/decompose_change.md)
+  : Why the gap moves between two definitions
+- [`group_gaps()`](https://maljahmi.github.io/whocounts/reference/group_gaps.md)
+  : Each group's own gap against a fixed reference
+- [`group_influence()`](https://maljahmi.github.io/whocounts/reference/group_influence.md)
+  : How much each group moves the gap
+
+## How far must the border move
+
+- [`breakdown()`](https://maljahmi.github.io/whocounts/reference/breakdown.md)
+  : The smallest change to the border that alters the conclusion
+- [`breakdown_frontier()`](https://maljahmi.github.io/whocounts/reference/breakdown_frontier.md)
+  : How far the border must move to change the gap by a given amount
+- [`border_fragility()`](https://maljahmi.github.io/whocounts/reference/border_fragility.md)
+  : How little reclassification moves the gap by more than sampling
+  noise
+
+## Summaries over all definitions
+
+- [`average_gap()`](https://maljahmi.github.io/whocounts/reference/average_gap.md)
+  : The gap averaged over definitions
+- [`range_ci()`](https://maljahmi.github.io/whocounts/reference/range_ci.md)
+  : Intervals for the smallest and the largest gap over all definitions
+
+## Categories defined by a cutoff
+
+- [`cut_groups()`](https://maljahmi.github.io/whocounts/reference/cut_groups.md)
+  : Bands of a continuous variable, for a category defined by a cutoff
+- [`nested_definitions()`](https://maljahmi.github.io/whocounts/reference/nested_definitions.md)
+  : The nested definitions of ordered groups
+- [`keep_definitions()`](https://maljahmi.github.io/whocounts/reference/keep_definitions.md)
+  : Restrict a boundary check to some of its definitions
+
+## Data
+
+- [`toy_survey`](https://maljahmi.github.io/whocounts/reference/toy_survey.md)
+  : A small simulated survey for the examples
+- [`acs_disability`](https://maljahmi.github.io/whocounts/reference/acs_disability.md)
+  : Disability and employment in Maine, from the 2024 American Community
+  Survey
+
+## Package
+
+- [`whocounts`](https://maljahmi.github.io/whocounts/reference/whocounts-package.md)
+  [`whocounts-package`](https://maljahmi.github.io/whocounts/reference/whocounts-package.md)
+  : whocounts: Test Whether a Finding Depends on Who Counts in a Group
+
+# Articles
+
+### Vignettes
+
+- [Getting started with
+  whocounts](https://maljahmi.github.io/whocounts/articles/whocounts.md):
+- [Disability and employment: which difficulties
+  count?](https://maljahmi.github.io/whocounts/articles/disability.md):
+- [Field guides: where the border is
+  contested](https://maljahmi.github.io/whocounts/articles/by-field.md):
+- [A worked example: overlapping
+  markers](https://maljahmi.github.io/whocounts/articles/overlapping-markers.md):
