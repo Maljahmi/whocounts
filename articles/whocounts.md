@@ -176,7 +176,7 @@ summary(res, scale = 100)
 #> No definition's gap differs from the official one by more than sampling noise.
 #> Border fragility: none; no definition, moving up to 121.1% of the official category, differs by more than sampling noise.
 #> Joint 95% band over all definitions: critical value 2.77 (pointwise 1.97); it excludes zero for 0 of 32.
-#> Does the border matter? Largest difference from the official definition: +4.99 (SE 2.37) for core + Hills; joint p = 0.2801 over 31 definitions.
+#> Does the border matter? Largest difference from the official definition: +4.99 (SE 2.37) for core + Hills; joint p = 0.2804 over 31 definitions.
 #> Named definitions:
 #>   Narrow +2.74 (SE 4.23)
 #>   Wide   -4.56 (SE 2.80)
@@ -258,13 +258,13 @@ band for every definition, and
 ``` r
 
 head(confint(res))
-#>   code   name          gap         low       high
-#> 1    0 Narrow  0.027362050 -0.09010451 0.14482861
-#> 2    1   <NA> -0.042558301 -0.14021184 0.05509523
-#> 3    2   <NA>  0.005010162 -0.09385812 0.10387845
-#> 4    3   <NA> -0.044852517 -0.13298262 0.04327759
-#> 5    4   <NA> -0.028234686 -0.12134463 0.06487526
-#> 6    5   <NA> -0.067507188 -0.15277013 0.01775575
+#>   code     name          gap         low       high
+#> 1    0   Narrow  0.027362050 -0.08988675 0.14461085
+#> 2    1     <NA> -0.042558301 -0.14003080 0.05491420
+#> 3    2     <NA>  0.005010162 -0.09367484 0.10369516
+#> 4    3 official -0.044852517 -0.13281925 0.04311421
+#> 5    4     <NA> -0.028234686 -0.12117203 0.06470265
+#> 6    5     <NA> -0.067507188 -0.15261207 0.01759769
 ```
 
 ## Why the gap moves
@@ -416,7 +416,7 @@ glance_boundary(res)
 #>   n.definitions     gap.min    gap.max official.estimate official.std.error
 #> 1            32 -0.06750719 0.02736205       -0.04485252          0.0317725
 #>   joint.crit border.p.value fragility
-#> 1   2.773786         0.2801       Inf
+#> 1   2.768644         0.2804       Inf
 ```
 
 ## A category defined by a cutoff
@@ -519,7 +519,7 @@ rep_res
 #> Outcome logwage; controls ~age + I(age^2) + female + educ; fixed effects year; 1,454 rows; 50 replicate weights
 #> Official definition (core + Delta + Hills): gap -0.045 (SE 0.027)
 #> Every definition: -0.068 to 0.027; 26 of 32 agree with the official one on sign and significance (not significant)
-#> Joint 95% band: critical value 2.95
+#> Joint 95% band: critical value 2.94
 ```
 
 For the ACS’s 80 successive-difference weights, use `rep_type = "sdr"`.

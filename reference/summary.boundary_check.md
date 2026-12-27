@@ -87,8 +87,8 @@ summary(res, scale = 100)
 #> 30 of 32 agree with the official definition on sign and significance.
 #> No definition's gap differs from the official one by more than sampling noise.
 #> Border fragility: none; no definition, moving up to 121.1% of the official category, differs by more than sampling noise.
-#> Joint 95% band over all definitions: critical value 2.79 (pointwise 1.97); it excludes zero for 0 of 32.
-#> Does the border matter? Largest difference from the official definition: +7.46 (SE 4.00) for core; joint p = 0.4160 over 31 definitions.
+#> Joint 95% band over all definitions: critical value 2.78 (pointwise 1.97); it excludes zero for 0 of 32.
+#> Does the border matter? Largest difference from the official definition: +7.46 (SE 4.00) for core; joint p = 0.4142 over 31 definitions.
 #> Average change in the gap from including each group, over all definitions:
 #>   Delta   -3.61
 #>   Islands -2.46

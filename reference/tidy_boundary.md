@@ -94,5 +94,5 @@ glance_boundary(res)
 #>   n.definitions     gap.min    gap.max official.estimate official.std.error
 #> 1            32 -0.06752676 0.03259629       -0.04203571         0.03550358
 #>   joint.crit border.p.value fragility
-#> 1    2.78696          0.416       Inf
+#> 1   2.777499         0.4142       Inf
 ```

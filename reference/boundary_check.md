@@ -91,7 +91,10 @@ boundary_check(
 
 - weights:
 
-  Name of the weight column. `NULL` gives every row weight 1.
+  Name of the weight column. `NULL` gives every row weight 1 (an
+  unweighted analysis). `strata` and `cluster` still apply with
+  `weights = NULL`, as in a survey whose published design variables are
+  used without weights; see the last example.
 
 - strata, cluster:
 
@@ -411,7 +414,7 @@ summary(res)
 #> No definition's gap differs from the official one by more than sampling noise.
 #> Border fragility: none; no definition, moving up to 121.1% of the official category, differs by more than sampling noise.
 #> Joint 95% band over all definitions: critical value 2.77 (pointwise 1.97); it excludes zero for 0 of 32.
-#> Does the border matter? Largest difference from the official definition: +0.05 (SE 0.02) for core + Hills; joint p = 0.2801 over 31 definitions.
+#> Does the border matter? Largest difference from the official definition: +0.05 (SE 0.02) for core + Hills; joint p = 0.2804 over 31 definitions.
 #> Named definitions:
 #>   Wide -0.05 (SE 0.03)
 #> Average change in the gap from including each group, over all definitions:
@@ -435,4 +438,15 @@ summary(res)
 #>   mean_educ=some college 0.275; 0.263 to 0.295
 #>   mean_educ=BA+          0.299; 0.269 to 0.313
 #> Every definition is a separate test: report the whole range, or the joint band, not the definition you prefer.
+
+# Unweighted, but with the design: strata and clusters work with weights = NULL
+boundary_check(d, outcome = "logwage", groups = contested,
+               official = c("Delta", "Hills"), reference = "white",
+               core = "core", strata = "stratum", cluster = "household",
+               verbose = FALSE)
+#> Boundary check for category: 32 definitions from 5 contested groups
+#> Outcome logwage; no controls; no fixed effects; 1,454 rows; 1,200 clusters in 30 strata
+#> Official definition (core + Delta + Hills): gap -0.029 (SE 0.033)
+#> Every definition: -0.053 to 0.048; 32 of 32 agree with the official one on sign and significance (not significant)
+#> Joint 95% band: critical value 2.78
 ```

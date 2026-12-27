@@ -54,7 +54,7 @@ res <- boundary_check(d, "logwage", contested, official = c("Delta", "Hills"),
                       weights = "weight", strata = "stratum",
                       cluster = "household", verbose = FALSE)
 range_ci(res)
-#>   bound                      definition    estimate         low       high
-#> 1   min core + Delta + Islands + Plains -0.06752676 -0.15619243 0.02113891
-#> 2   max                            core  0.03259629 -0.09267859 0.16576545
+#>   bound                      definition    estimate        low       high
+#> 1   min core + Delta + Islands + Plains -0.06752676 -0.1558914 0.02083791
+#> 2   max                            core  0.03259629 -0.0922956 0.16531337
 ```

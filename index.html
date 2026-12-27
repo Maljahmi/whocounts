@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="index.html">whocounts</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -59,17 +59,33 @@
 </h1></div>
 <p>Many findings compare one group with everyone else: people with a disability, people in poverty, the unemployed, Hispanic Americans. Someone had to decide who counts as being in the group. <code>whocounts</code> tests whether a finding depends on that decision: it measures the gap under every version of it that you list and shows how far the answer moves.</p>
 <div class="section level2">
+<h2 id="two-definitions-you-already-have">Two definitions you already have<a class="anchor" aria-label="anchor" href="#two-definitions-you-already-have"></a>
+</h2>
+<p>If you have two or three complete definitions, each a TRUE/FALSE column, <code><a href="reference/compare_definitions.html">compare_definitions()</a></code> gives the gap under each and the difference between them. It builds the overlapping cells for you.</p>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">acs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/transform.html" class="external-link">transform</a></span><span class="op">(</span><span class="va">acs_disability</span>, sensory <span class="op">=</span> <span class="va">hearing</span> <span class="op">+</span> <span class="va">vision</span> <span class="op">&gt;</span> <span class="fl">0</span>, physical <span class="op">=</span> <span class="va">ambulatory</span> <span class="op">+</span> <span class="va">selfcare</span> <span class="op">+</span> <span class="va">independent</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span></span>
+<span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/compare_definitions.html">compare_definitions</a></span><span class="op">(</span><span class="va">acs</span>, <span class="st">"employed"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>Sensory <span class="op">=</span> <span class="st">"sensory"</span>, Physical <span class="op">=</span> <span class="st">"physical"</span><span class="op">)</span>, weights <span class="op">=</span> <span class="st">"PWGTP"</span>, repweights <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"PWGTP"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">80</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/border_report.html">border_report</a></span><span class="op">(</span><span class="va">res</span>, scale <span class="op">=</span> <span class="fl">100</span>, digits <span class="op">=</span> <span class="fl">1</span>, unit <span class="op">=</span> <span class="st">"percentage points"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Overlap: 102 in both (Sensory and Physical), 412 in Physical only, 204 in Sensory only; 5,261 in none of them.</span></span>
+<span><span class="co">#&gt; The official definition (Sensory) gives a gap of -29.9 percentage points (SE 4.5; 95% interval -39.0 to -20.9).</span></span>
+<span><span class="co">#&gt; The 2 definitions you supplied were compared (Sensory, Physical); the band and the test cover these only.</span></span>
+<span><span class="co">#&gt; Over these definitions the largest gap (farthest below zero) is -56.0 (Physical) and the smallest (closest to zero) is -29.9 percentage points (Sensory (official)).</span></span>
+<span><span class="co">#&gt; ...</span></span></code></pre></div>
+<p><code>contrast(res, "Physical", "Sensory")</code> gives the difference, -26.1 points (SE 5.2): the gap is larger under the physical definition. The reference is the same people (those in neither) under both.</p>
+<p>For many contested groups at once, where every combination is a definition, use <code><a href="reference/boundary_check.html">boundary_check()</a></code>, as below.</p>
+</div>
+<div class="section level2">
 <h2 id="an-example-who-counts-as-disabled">An example: who counts as disabled?<a class="anchor" aria-label="anchor" href="#an-example-who-counts-as-disabled"></a>
 </h2>
 <p>The American Community Survey asks about six kinds of difficulty (hearing, vision, cognitive, ambulatory, self-care, independent living). The Census Bureau counts a person as having a disability if any answer is yes. Other work counts only some. <code>acs_disability</code>, shipped with the package, is Maine in 2024, ages 25 to 61. Six yes/no questions give 64 definitions.</p>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/Maljahmi/whocounts" class="external-link">whocounts</a></span><span class="op">)</span></span>
 <span><span class="va">six</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"hearing"</span>, <span class="st">"vision"</span>, <span class="st">"cognitive"</span>, <span class="st">"ambulatory"</span>, <span class="st">"selfcare"</span>, <span class="st">"independent"</span><span class="op">)</span></span>
 <span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/boundary_check.html">boundary_check</a></span><span class="op">(</span><span class="va">acs_disability</span>, outcome <span class="op">=</span> <span class="st">"employed"</span>, groups <span class="op">=</span> <span class="va">six</span>, official <span class="op">=</span> <span class="va">six</span>,</span>
 <span>                      fixed_reference <span class="op">=</span> <span class="cn">TRUE</span>, controls <span class="op">=</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/AsIs.html" class="external-link">I</a></span><span class="op">(</span><span class="va">age</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span> <span class="op">+</span> <span class="va">sex</span> <span class="op">+</span> <span class="va">educ</span>,</span>
 <span>                      weights <span class="op">=</span> <span class="st">"PWGTP"</span>, repweights <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"PWGTP"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">80</span><span class="op">)</span>, rep_type <span class="op">=</span> <span class="st">"sdr"</span>,</span>
 <span>                      label <span class="op">=</span> <span class="st">"disability"</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/border_report.html">border_report</a></span><span class="op">(</span><span class="va">res</span>, scale <span class="op">=</span> <span class="fl">100</span>, digits <span class="op">=</span> <span class="fl">1</span>, unit <span class="op">=</span> <span class="st">"percentage points"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; The official definition (hearing + vision + cognitive + ambulatory + selfcare + independent) gives a gap of -33.0 percentage points (SE 2.7; 95% interval -38.4 to -27.7).</span></span>
 <span><span class="co">#&gt; The gap was estimated under 63 of 64 possible definitions.</span></span>
@@ -85,7 +101,7 @@
 <span><span class="co">#&gt; | Definition | Gap | SE | 95% CI | People moved (%) |</span></span>
 <span><span class="co">#&gt; |:--|--:|--:|--:|--:|</span></span>
 <span><span class="co">#&gt; | official | -33.0 | 2.7 | [-38.4, -27.7] | 0.0 |</span></span></code></pre></div>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">res</span>, scale <span class="op">=</span> <span class="fl">100</span>, ylab <span class="op">=</span> <span class="st">"Employment gap, percentage points"</span>,</span>
 <span>     group_labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>hearing <span class="op">=</span> <span class="st">"Hearing"</span>, vision <span class="op">=</span> <span class="st">"Vision"</span>, cognitive <span class="op">=</span> <span class="st">"Cognitive"</span>,</span>
 <span>                      ambulatory <span class="op">=</span> <span class="st">"Ambulatory"</span>, selfcare <span class="op">=</span> <span class="st">"Self-care"</span>,</span>
@@ -120,7 +136,7 @@
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># install.packages("remotes")</span></span>
 <span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"Maljahmi/whocounts"</span><span class="op">)</span></span></code></pre></div>
 </div>
@@ -153,6 +169,10 @@
 <th align="left">What it gives</th>
 </tr></thead>
 <tbody>
+<tr>
+<td align="left"><code><a href="reference/compare_definitions.html">compare_definitions()</a></code></td>
+<td align="left">Two or three whole definitions you already have: each gap and the difference between them</td>
+</tr>
 <tr>
 <td align="left"><code><a href="reference/boundary_check.html">boundary_check()</a></code></td>
 <td align="left">The gap and standard error under every definition, with the covariance across them</td>
@@ -225,7 +245,7 @@
 <div class="section level2">
 <h2 id="citation">Citation<a class="anchor" aria-label="anchor" href="#citation"></a>
 </h2>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/citation.html" class="external-link">citation</a></span><span class="op">(</span><span class="st">"whocounts"</span><span class="op">)</span></span></code></pre></div>
 </div>
 </div>

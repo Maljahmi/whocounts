@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">whocounts</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -40,6 +40,24 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.7.0" id="whocounts-070">whocounts 0.7.0<a class="anchor" aria-label="anchor" href="#whocounts-070"></a></h2>
+<p>Estimates, standard errors and degrees of freedom of existing calls are unchanged.</p>
+<ul><li>New <code>compare_definitions(data, outcome, definitions, reference = NULL, ...)</code>: for two or three whole definitions you already have (TRUE/FALSE columns, the first official). It builds the cells they cut the sample into (in both, in the first only, in the second only; with three definitions, seven cells), runs <code><a href="../reference/boundary_check.html">boundary_check()</a></code> with those as the groups and a fixed reference of people in none of them (a <code>reference</code> you give is not held fixed unless you set <code>fixed_reference = TRUE</code>), and returns the result restricted to the supplied definitions, so <code><a href="../reference/contrast.html">contrast()</a></code>, <code><a href="../reference/border_report.html">border_report()</a></code>, <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> and <code><a href="../reference/definition_table.html">definition_table()</a></code> work on it. It prints one line with the size of every cell; empty cells (one definition inside another) are left out; identical definitions, a missing value in a definition column (error with the count, except in rows left out by <code>subset</code>), or a definition with no rows are errors. On the NHIS and GSS replications in <code>validation/replications.md</code> it gives the same difference and standard error as the hand-built groups (-0.068362, SE 0.008303; 0.2784093, SE 0.0662175).</li>
+<li>
+<code><a href="../reference/border_report.html">border_report()</a></code> on a <code><a href="../reference/compare_definitions.html">compare_definitions()</a></code> result names the supplied definitions, not the cells.</li>
+<li>
+<code><a href="../reference/boundary_check.html">?boundary_check</a></code> says that <code>strata</code> and <code>cluster</code> work with <code>weights = NULL</code>, with an example. <code><a href="../reference/contrast.html">?contrast</a></code> lists the four ways to give a definition (a name, <code>"official"</code>, a code, a vector of groups), with an example of each.</li>
+<li>
+<code><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint()</a></code> (and so <code><a href="../reference/tidy_boundary.html">tidy_boundary()</a></code>’s intervals) shows the official definition as <code>"official"</code> in its <code>name</code> column when it has no name. The stored <code>results$name</code> is still <code>NA</code> for an unnamed definition, so code that tests it is not affected.</li>
+<li>
+<code>definition_table(digits = Inf)</code> or <code>digits = NULL</code> returns the numbers unrounded.</li>
+<li>The README leads with a short section for the case of two definitions you already have.</li>
+<li>
+<code><a href="../reference/border_report.html">border_report()</a></code> says “over 1 definition” (not “1 definitions”) when the border test covers one definition.</li>
+<li>
+<code>validation/replications.md</code> has a third replication, long COVID and a negative-affect score in the Household Pulse Survey (Blanchflower and Bryson 2023; verdict approximate), with <code>validation/replicate_longcovid_pulse.R</code>. <code>validation/README.md</code> gives timings with and without replicate weights on about 400,000 rows. <code><a href="../articles/by-field.html">vignette("by-field")</a></code> has a long COVID entry.</li>
+</ul></div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.6.0" id="whocounts-060">whocounts 0.6.0<a class="anchor" aria-label="anchor" href="#whocounts-060"></a></h2>
 <ul><li>The package was called boundaryrobust before this version. Only the package name changed (library calls, <code><a href="../articles/whocounts.html">vignette("whocounts")</a></code>, <code>citation("whocounts")</code>, and the options <code>whocounts.block_rows</code> and <code>whocounts.chunk_defs</code>); all function and class names are as before. Earlier entries below keep the old name.</li>
 <li>
@@ -59,7 +77,8 @@
 <li>New GitHub workflows (R CMD check, pkgdown), <code>_pkgdown.yml</code>, <code>CONTRIBUTING.md</code> and a bug report template. None is part of the built package.</li>
 <li>Documentation: the README is rewritten for readers outside the author’s field (about 750 words besides code and tables) and opens with the disability example; the long checks, speed, estimator and related-work sections moved to <code>validation/README.md</code>. New vignette <code><a href="../articles/by-field.html">vignette("by-field")</a></code> with a guide per field (health, economics, demography and political science), and a checklist “For your methods section” in <code><a href="../articles/disability.html">vignette("disability")</a></code>. No code changed.</li>
 </ul></div>
-  </main></div>
+  </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
+    </nav></aside></div>
 
 
     <footer><div class="pkgdown-footer-left">

@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">whocounts</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -69,16 +69,17 @@
     
 <p>Each section below takes one contested border, says how the data were
 set up, shows the call, and gives the result from the package’s own
-check on U.S. government data (<code>validation/cross_field.md</code>).
+check on U.S. government data (<code>validation/cross_field.md</code>;
+the long COVID entry is from <code>validation/replications.md</code>).
 The data are not shipped with the package, so the code is shown and not
 run here; the scripts that ran it are in <code>validation/</code> in the
 source repository. Only the disability data ships
 (<code><a href="../articles/disability.html">vignette("disability")</a></code>).</p>
-<p>Every result describes one state, one survey cycle or one month. A
-gap is a difference between groups, adjusted for the listed controls. It
-is not the effect of anything. Each call uses
-<code>fixed_reference = TRUE</code>, so every definition is compared
-with the same reference people.</p>
+<p>Every result describes one state, one survey cycle or one month (the
+long COVID entry pools eight survey periods). A gap is a difference
+between groups, adjusted for the listed controls. It is not the effect
+of anything. Each call uses <code>fixed_reference = TRUE</code>, so
+every definition is compared with the same reference people.</p>
 <div class="section level2">
 <h2 id="health">Health<a class="anchor" aria-label="anchor" href="#health"></a>
 </h2>
@@ -160,6 +161,61 @@ kept.</p>
 definitions are replaced by five. Blood pressure is one outcome among
 many that a BMI cutoff could be checked against.</p>
 </div>
+<div class="section level3">
+<h3 id="who-counts-as-having-long-covid">Who counts as having long COVID?<a class="anchor" aria-label="anchor" href="#who-counts-as-having-long-covid"></a>
+</h3>
+<p><strong>The border question.</strong> Surveys ask whether symptoms
+lasted three months or longer, and whether they are present now. A study
+can count anyone who ever reported long symptoms, only those who report
+them now, or only those whose symptoms limit daily activities a lot.
+Does the score of people in the category differ from people who never
+had COVID by much depending on which?</p>
+<p><strong>Setup.</strong> Census Household Pulse Survey, weeks 46 to 53
+(June 2022 to January 2023), 397,676 respondents with complete answers
+(267,449 when people with short COVID are left out). The outcome is a
+four-item negative-affect score from 4 to 16 (anxious, worried, little
+interest, down). Definitions that are inside one another:
+<code>current</code> (long symptoms now) inside <code>ever</code> (now
+or not now), and, in weeks 49 to 53 only, <code>limiting</code> inside
+<code>current</code>. Reference: people who never had COVID. People who
+had COVID without long symptoms are either left out (<code>main</code>)
+or in the reference; both are shown, because the package cannot say
+which is right. Controls: male, in paid work, age band, education, race,
+state and week. The <code>limiting</code> definition is added the same
+way and is not in the code shown. Replicate weights,
+<code>rep_type = "sdr"</code>, as the Census Bureau’s Source and
+Accuracy statement describes.</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">d</span><span class="op">$</span><span class="va">use</span> <span class="op">&lt;-</span> <span class="va">d</span><span class="op">$</span><span class="va">cc</span> <span class="op">&amp;</span> <span class="va">d</span><span class="op">$</span><span class="va">status</span> <span class="op">!=</span> <span class="st">"short"</span>   <span class="co"># main; use d$cc to keep short COVID in the reference</span></span>
+<span><span class="va">d</span><span class="op">$</span><span class="va">ever</span> <span class="op">&lt;-</span> <span class="va">d</span><span class="op">$</span><span class="va">status</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"long_not_now"</span>, <span class="st">"long_now"</span><span class="op">)</span></span>
+<span><span class="va">d</span><span class="op">$</span><span class="va">current</span> <span class="op">&lt;-</span> <span class="va">d</span><span class="op">$</span><span class="va">status</span> <span class="op">==</span> <span class="st">"long_now"</span></span>
+<span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/compare_definitions.html">compare_definitions</a></span><span class="op">(</span><span class="va">d</span>, <span class="st">"affect"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>Current <span class="op">=</span> <span class="st">"current"</span>, Ever <span class="op">=</span> <span class="st">"ever"</span><span class="op">)</span>,</span>
+<span>                           controls <span class="op">=</span> <span class="op">~</span> <span class="va">male</span> <span class="op">+</span> <span class="va">work</span> <span class="op">+</span> <span class="va">ageband</span> <span class="op">+</span> <span class="va">educ</span> <span class="op">+</span> <span class="va">race</span> <span class="op">+</span> <span class="va">state</span> <span class="op">+</span> <span class="va">week</span>,</span>
+<span>                           weights <span class="op">=</span> <span class="st">"PWEIGHT"</span>, repweights <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"PWEIGHT"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">80</span><span class="op">)</span>,</span>
+<span>                           rep_type <span class="op">=</span> <span class="st">"sdr"</span>, subset <span class="op">=</span> <span class="st">"use"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/contrast.html">contrast</a></span><span class="op">(</span><span class="va">res</span>, <span class="st">"Ever"</span>, <span class="st">"Current"</span><span class="op">)</span></span></code></pre></div>
+<p><strong>Result.</strong> With people who had COVID but no long
+symptoms left out of the reference, the adjusted score is 1.75 points
+higher (SE 0.05) for long COVID now than for never having had COVID, and
+1.14 points higher (SE 0.04) for long COVID now or not now; the
+difference is -0.61 (SE 0.03). With those people in the reference, the
+figures are 2.00 (SE 0.05) and 1.39 (SE 0.04), and the difference is
+again -0.61. In weeks 49 to 53, counting only those whose symptoms limit
+activity a lot gives 3.5 points (SE 0.13) against 1.8 for long COVID
+now. Moving people with short COVID into the reference changes each gap
+by about 0.25 points, which is not small next to the differences between
+definitions. Unweighted, the gap for long COVID now in the paper’s own
+regression is 1.6261 and ours is 1.6256 on 570 fewer rows
+(<code>validation/replications.md</code>, section C).</p>
+<p><strong>Caveat.</strong> These are differences in a survey score
+between groups of respondents, adjusted for the listed controls; they
+say nothing about what caused the difference, and people with and
+without long symptoms may differ in ways the controls do not capture.
+The Household Pulse unit response rate was 4.7% in week 49. The paper’s
+regression puts all three COVID groups in one model; this comparison
+fits each definition against the reference separately, so its numbers
+are not the paper’s.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="economics">Economics<a class="anchor" aria-label="anchor" href="#economics"></a>
@@ -180,7 +236,7 @@ over, fixed. Nested definitions kept with
 <code><a href="../reference/keep_definitions.html">keep_definitions()</a></code>. Outcome: employed. Controls: age, age
 squared, sex. The 80 replicate weights, successive-difference,
 <code>rep_type = "sdr"</code>.</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bands</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cut_groups.html">cut_groups</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">POVPIP</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">50</span>, <span class="fl">100</span>, <span class="fl">125</span>, <span class="fl">150</span>, <span class="fl">200</span><span class="op">)</span>,</span>
 <span>                    labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"under50"</span>, <span class="st">"p50_100"</span>, <span class="st">"p100_125"</span>, <span class="st">"p125_150"</span>, <span class="st">"p150_200"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="va">d</span>, <span class="va">bands</span><span class="op">)</span></span>
@@ -220,7 +276,7 @@ definition. Controls: age, age squared, sex. Weight
 <code>PWCMPWGT</code>. The public file has no replicate weights or
 design variables, so state stands in for the stratum and household for
 the cluster.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">groups</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"discouraged"</span>, <span class="st">"other_marginal"</span>, <span class="st">"part_time_economic"</span><span class="op">)</span></span>
 <span><span class="va">full</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/boundary_check.html">boundary_check</a></span><span class="op">(</span><span class="va">d</span>, outcome <span class="op">=</span> <span class="st">"bachelors"</span>, groups <span class="op">=</span> <span class="va">groups</span>, official <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>,</span>
 <span>                       core <span class="op">=</span> <span class="st">"unemployed"</span>, reference <span class="op">=</span> <span class="st">"other_employed"</span>, fixed_reference <span class="op">=</span> <span class="cn">TRUE</span>,</span>
@@ -261,7 +317,7 @@ are also Hispanic?</p>
 (the core plus <code>alone_hispanic</code>). Reference, fixed: White
 alone, not Hispanic. Outcome: employed. Controls: age, age squared, sex.
 Replicate weights as above.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">groups</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"alone_hispanic"</span>, <span class="st">"and_white"</span>, <span class="st">"and_black"</span>, <span class="st">"other_combination"</span><span class="op">)</span></span>
 <span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/boundary_check.html">boundary_check</a></span><span class="op">(</span><span class="va">d</span>, outcome <span class="op">=</span> <span class="st">"employed"</span>, groups <span class="op">=</span> <span class="va">groups</span>, official <span class="op">=</span> <span class="st">"alone_hispanic"</span>,</span>
 <span>                      core <span class="op">=</span> <span class="st">"core"</span>, reference <span class="op">=</span> <span class="st">"nh_white"</span>, fixed_reference <span class="op">=</span> <span class="cn">TRUE</span>,</span>
@@ -290,7 +346,7 @@ American, and Dominican or South American. Official: every origin on,
 the Census definition. Reference, fixed: White alone, not Hispanic.
 Outcome: employed. Controls: age, age squared, sex. Replicate weights as
 above.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">groups</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"spaniard"</span>, <span class="st">"all_other"</span>, <span class="st">"puerto_rican"</span>, <span class="st">"cuban"</span>,</span>
 <span>            <span class="st">"central_american"</span>, <span class="st">"dominican_or_south_american"</span><span class="op">)</span></span>
 <span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/boundary_check.html">boundary_check</a></span><span class="op">(</span><span class="va">d</span>, outcome <span class="op">=</span> <span class="st">"employed"</span>, groups <span class="op">=</span> <span class="va">groups</span>, official <span class="op">=</span> <span class="va">groups</span>,</span>

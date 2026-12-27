@@ -11,7 +11,7 @@ if they were independent. contrast() uses the estimated covariance."></head><bod
 
     <a class="navbar-brand me-2" href="../index.html">whocounts</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -64,10 +64,13 @@ if they were independent. <code>contrast()</code> uses the estimated covariance.
 
 
 <dt id="arg-to-from">to, from<a class="anchor" aria-label="anchor" href="#arg-to-from"></a></dt>
-<dd><p>Definitions: a code, a name from <code>named</code>, <code>"official"</code>, or a
-character vector of the groups switched on (<code>character(0)</code> for the core
-alone). <code>to</code> can be a list of several. A single string that names both a
-group and a named definition is read as the named definition.</p></dd>
+<dd><p>Definitions. Each can be given in four ways:</p><ul><li><p>a name from <code>named</code>, such as <code>"Wide"</code>;</p></li>
+<li><p><code>"official"</code>;</p></li>
+<li><p>a code, the number in the <code>code</code> column of the results (a single number);</p></li>
+<li><p>a character vector of the groups switched on, such as
+<code>c("Delta", "Hills")</code> (<code>character(0)</code> for the core alone).</p></li>
+</ul><p><code>to</code> can be a list of several. A single string that names both a group and
+a named definition is read as the named definition.</p></dd>
 
 
 <dt id="arg-level">level<a class="anchor" aria-label="anchor" href="#arg-level"></a></dt>
@@ -95,14 +98,37 @@ otherwise both definitions must be the official one or in <code>named</code>.</p
 <span class="r-in"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="boundary_check.html">boundary_check</a></span><span class="op">(</span><span class="va">d</span>, <span class="st">"logwage"</span>, <span class="va">contested</span>, official <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Delta"</span>, <span class="st">"Hills"</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>                      reference <span class="op">=</span> <span class="st">"white"</span>, core <span class="op">=</span> <span class="st">"core"</span>, fe <span class="op">=</span> <span class="st">"year"</span>,</span></span>
 <span class="r-in"><span>                      weights <span class="op">=</span> <span class="st">"weight"</span>, strata <span class="op">=</span> <span class="st">"stratum"</span>,</span></span>
-<span class="r-in"><span>                      cluster <span class="op">=</span> <span class="st">"household"</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-in"><span>                      cluster <span class="op">=</span> <span class="st">"household"</span>, named <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>Wide <span class="op">=</span> <span class="va">contested</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>                      verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">contrast</span><span class="op">(</span><span class="va">res</span>, to <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">contested</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Delta"</span>, <span class="st">"Hills"</span>, <span class="st">"Islands"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       from                                               to         diff</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 official core + Delta + Hills + Islands + Plains + Steppe -0.008506869</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 official                   core + Delta + Hills + Islands -0.015889451</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>           se          t         p         low        high      corr</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 0.02306446 -0.3688302 0.7124908 -0.05387879 0.036865048 0.7686032</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 0.01215628 -1.3070984 0.1920893 -0.03980302 0.008024118 0.9398613</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       from                             to         diff         se          t</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 official                           Wide -0.008506869 0.02306446 -0.3688302</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 official core + Delta + Hills + Islands -0.015889451 0.01215628 -1.3070984</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           p         low        high      corr</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 0.7124908 -0.05387879 0.036865048 0.7686032</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 0.1920893 -0.03980302 0.008024118 0.9398613</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># the four ways to name a definition</span></span></span>
+<span class="r-in"><span><span class="fu">contrast</span><span class="op">(</span><span class="va">res</span>, to <span class="op">=</span> <span class="st">"Wide"</span><span class="op">)</span>                              <span class="co"># a name</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       from   to         diff         se          t         p         low</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 official Wide -0.008506869 0.02306446 -0.3688302 0.7124908 -0.05387879</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         high      corr</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 0.03686505 0.7686032</span>
+<span class="r-in"><span><span class="fu">contrast</span><span class="op">(</span><span class="va">res</span>, to <span class="op">=</span> <span class="st">"Wide"</span>, from <span class="op">=</span> <span class="st">"official"</span><span class="op">)</span>           <span class="co"># "official"</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       from   to         diff         se          t         p         low</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 official Wide -0.008506869 0.02306446 -0.3688302 0.7124908 -0.05387879</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         high      corr</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 0.03686505 0.7686032</span>
+<span class="r-in"><span><span class="fu">contrast</span><span class="op">(</span><span class="va">res</span>, to <span class="op">=</span> <span class="fl">31</span>, from <span class="op">=</span> <span class="fl">3</span><span class="op">)</span>                        <span class="co"># codes</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       from   to         diff         se          t         p         low</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 official Wide -0.008506869 0.02306446 -0.3688302 0.7124908 -0.05387879</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         high      corr</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 0.03686505 0.7686032</span>
+<span class="r-in"><span><span class="fu">contrast</span><span class="op">(</span><span class="va">res</span>, to <span class="op">=</span> <span class="va">contested</span>, from <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Delta"</span>, <span class="st">"Hills"</span><span class="op">)</span><span class="op">)</span>  <span class="co"># vectors of groups</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       from   to         diff         se          t         p         low</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 official Wide -0.008506869 0.02306446 -0.3688302 0.7124908 -0.05387879</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         high      corr</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 0.03686505 0.7686032</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

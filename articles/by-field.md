@@ -2,16 +2,18 @@
 
 Each section below takes one contested border, says how the data were
 set up, shows the call, and gives the result from the package’s own
-check on U.S. government data (`validation/cross_field.md`). The data
-are not shipped with the package, so the code is shown and not run here;
-the scripts that ran it are in `validation/` in the source repository.
-Only the disability data ships
+check on U.S. government data (`validation/cross_field.md`; the long
+COVID entry is from `validation/replications.md`). The data are not
+shipped with the package, so the code is shown and not run here; the
+scripts that ran it are in `validation/` in the source repository. Only
+the disability data ships
 ([`vignette("disability")`](https://maljahmi.github.io/whocounts/articles/disability.md)).
 
-Every result describes one state, one survey cycle or one month. A gap
-is a difference between groups, adjusted for the listed controls. It is
-not the effect of anything. Each call uses `fixed_reference = TRUE`, so
-every definition is compared with the same reference people.
+Every result describes one state, one survey cycle or one month (the
+long COVID entry pools eight survey periods). A gap is a difference
+between groups, adjusted for the listed controls. It is not the effect
+of anything. Each call uses `fixed_reference = TRUE`, so every
+definition is compared with the same reference people.
 
 ## Health
 
@@ -100,6 +102,63 @@ definitions are kept.
 **Caveat.** The groups here are nested bands, so the 2^K definitions are
 replaced by five. Blood pressure is one outcome among many that a BMI
 cutoff could be checked against.
+
+### Who counts as having long COVID?
+
+**The border question.** Surveys ask whether symptoms lasted three
+months or longer, and whether they are present now. A study can count
+anyone who ever reported long symptoms, only those who report them now,
+or only those whose symptoms limit daily activities a lot. Does the
+score of people in the category differ from people who never had COVID
+by much depending on which?
+
+**Setup.** Census Household Pulse Survey, weeks 46 to 53 (June 2022 to
+January 2023), 397,676 respondents with complete answers (267,449 when
+people with short COVID are left out). The outcome is a four-item
+negative-affect score from 4 to 16 (anxious, worried, little interest,
+down). Definitions that are inside one another: `current` (long symptoms
+now) inside `ever` (now or not now), and, in weeks 49 to 53 only,
+`limiting` inside `current`. Reference: people who never had COVID.
+People who had COVID without long symptoms are either left out (`main`)
+or in the reference; both are shown, because the package cannot say
+which is right. Controls: male, in paid work, age band, education, race,
+state and week. The `limiting` definition is added the same way and is
+not in the code shown. Replicate weights, `rep_type = "sdr"`, as the
+Census Bureau’s Source and Accuracy statement describes.
+
+``` r
+
+d$use <- d$cc & d$status != "short"   # main; use d$cc to keep short COVID in the reference
+d$ever <- d$status %in% c("long_not_now", "long_now")
+d$current <- d$status == "long_now"
+res <- compare_definitions(d, "affect", c(Current = "current", Ever = "ever"),
+                           controls = ~ male + work + ageband + educ + race + state + week,
+                           weights = "PWEIGHT", repweights = paste0("PWEIGHT", 1:80),
+                           rep_type = "sdr", subset = "use")
+contrast(res, "Ever", "Current")
+```
+
+**Result.** With people who had COVID but no long symptoms left out of
+the reference, the adjusted score is 1.75 points higher (SE 0.05) for
+long COVID now than for never having had COVID, and 1.14 points higher
+(SE 0.04) for long COVID now or not now; the difference is -0.61 (SE
+0.03). With those people in the reference, the figures are 2.00 (SE
+0.05) and 1.39 (SE 0.04), and the difference is again -0.61. In weeks 49
+to 53, counting only those whose symptoms limit activity a lot gives 3.5
+points (SE 0.13) against 1.8 for long COVID now. Moving people with
+short COVID into the reference changes each gap by about 0.25 points,
+which is not small next to the differences between definitions.
+Unweighted, the gap for long COVID now in the paper’s own regression is
+1.6261 and ours is 1.6256 on 570 fewer rows
+(`validation/replications.md`, section C).
+
+**Caveat.** These are differences in a survey score between groups of
+respondents, adjusted for the listed controls; they say nothing about
+what caused the difference, and people with and without long symptoms
+may differ in ways the controls do not capture. The Household Pulse unit
+response rate was 4.7% in week 49. The paper’s regression puts all three
+COVID groups in one model; this comparison fits each definition against
+the reference separately, so its numbers are not the paper’s.
 
 ## Economics
 

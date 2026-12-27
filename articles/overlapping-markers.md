@@ -87,7 +87,7 @@ res
 #> Outcome employed; no controls; no fixed effects; 5,056 rows; 200 replicate weights
 #> Official definition (ancestry + birthplace): gap -0.098 (SE 0.022)
 #> Every definition: -0.132 to -0.072; 15 of 16 agree with the official one on sign and significance (significant, marked lower)
-#> Joint 95% band: critical value 2.54
+#> Joint 95% band: critical value 2.52
 ```
 
 The outcome is 0/1, so each gap is a difference in the employed share.
@@ -105,8 +105,8 @@ summary(res, scale = 100)
 #> 1 could not be estimated (empty category or reference).
 #> No definition's gap differs from the official one by more than sampling noise.
 #> Border fragility: none; no definition, moving up to 75.0% of the official category, differs by more than sampling noise.
-#> Joint 95% band over all definitions: critical value 2.54 (pointwise 1.97); it excludes zero for 15 of 16.
-#> Does the border matter? Largest difference from the official definition: +2.18 (SE 0.98) for Any marker; joint p = 0.1769 over 14 definitions.
+#> Joint 95% band over all definitions: critical value 2.52 (pointwise 1.97); it excludes zero for 15 of 16.
+#> Does the border matter? Largest difference from the official definition: +2.18 (SE 0.98) for Any marker; joint p = 0.1770 over 14 definitions.
 #> Named definitions:
 #>   Ancestry only -10.16 (SE 2.45)
 #>   Language only -13.19 (SE 2.72)

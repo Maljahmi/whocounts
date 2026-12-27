@@ -35,7 +35,9 @@ definition_table(
 
 - digits:
 
-  Decimal places.
+  Decimal places. `Inf` or `NULL` returns the numbers unrounded
+  (`moved_pct` too); the markdown and LaTeX tables then print 15
+  significant digits.
 
 - format:
 

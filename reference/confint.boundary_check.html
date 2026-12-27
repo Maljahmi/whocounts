@@ -17,7 +17,7 @@ correction when the definitions overlap heavily."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">whocounts</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -129,15 +129,15 @@ to SVARs. <em>Journal of Applied Econometrics</em>, 34(1), 1–17.</p>
 <span class="r-in"><span>                      cluster <span class="op">=</span> <span class="st">"household"</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">band</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">band</span>, <span class="st">"crit"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 2.78696</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 2.777499</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">band</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   code name          gap        low       high</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1    0 &lt;NA&gt;  0.032596292 -0.1005729 0.16576545</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2    1 &lt;NA&gt; -0.034875908 -0.1420601 0.07230826</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3    2 &lt;NA&gt;  0.004921967 -0.1096265 0.11947040</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4    3 &lt;NA&gt; -0.042035713 -0.1409828 0.05691137</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5    4 &lt;NA&gt; -0.026135086 -0.1303348 0.07806461</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6    5 &lt;NA&gt; -0.061306411 -0.1550237 0.03241086</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   code     name          gap        low       high</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1    0     &lt;NA&gt;  0.032596292 -0.1001208 0.16531337</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2    1     &lt;NA&gt; -0.034875908 -0.1416962 0.07194440</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3    2     &lt;NA&gt;  0.004921967 -0.1092376 0.11908153</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4    3 official -0.042035713 -0.1406469 0.05657547</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5    4     &lt;NA&gt; -0.026135086 -0.1299810 0.07771087</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6    5     &lt;NA&gt; -0.061306411 -0.1547055 0.03209271</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

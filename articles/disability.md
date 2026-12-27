@@ -203,8 +203,8 @@ avg
 ends <- range_ci(res)
 ends
 #>   bound definition   estimate        low        high
-#> 1   min   selfcare -0.6876437 -0.8168484 -0.55843910
-#> 2   max    hearing -0.1937649 -0.3463946 -0.04113521
+#> 1   min   selfcare -0.6876437 -0.8168476 -0.55843989
+#> 2   max    hearing -0.1937649 -0.3463937 -0.04113614
 ```
 
 [`border_fragility()`](https://maljahmi.github.io/whocounts/reference/border_fragility.md)
