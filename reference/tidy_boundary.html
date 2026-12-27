@@ -13,7 +13,7 @@ object do the same. Neither package is needed to call these functions."></head><
 
     <a class="navbar-brand me-2" href="../index.html">whocounts</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -25,7 +25,8 @@ object do the same. Neither package is needed to call these functions."></head><
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/disability.html">Disability and employment: which difficulties count?</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/plain-r.html">What each function does, next to the plain R code</a></li>
+    <li><a class="dropdown-item" href="../articles/disability.html">Disability and employment: which difficulties count?</a></li>
     <li><a class="dropdown-item" href="../articles/by-field.html">Field guides: where the border is contested</a></li>
     <li><a class="dropdown-item" href="../articles/overlapping-markers.html">A worked example: overlapping markers</a></li>
   </ul></li>
@@ -55,12 +56,12 @@ object do the same. Neither package is needed to call these functions.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">tidy_boundary</span><span class="op">(</span><span class="va">x</span>, conf.level <span class="op">=</span> <span class="fl">0.95</span>, joint <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">tidy_boundary</span><span class="op">(</span><span class="va">x</span>, conf.level <span class="op">=</span> <span class="fl">0.95</span>, joint <span class="op">=</span> <span class="cn">FALSE</span>, exponentiate <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">glance_boundary</span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'boundary_check'</span></span>
-<span><span class="fu">tidy</span><span class="op">(</span><span class="va">x</span>, conf.level <span class="op">=</span> <span class="fl">0.95</span>, joint <span class="op">=</span> <span class="cn">FALSE</span>, <span class="va">...</span><span class="op">)</span></span>
+<span><span class="fu">tidy</span><span class="op">(</span><span class="va">x</span>, conf.level <span class="op">=</span> <span class="fl">0.95</span>, joint <span class="op">=</span> <span class="cn">FALSE</span>, exponentiate <span class="op">=</span> <span class="cn">FALSE</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'boundary_check'</span></span>
 <span><span class="fu">glance</span><span class="op">(</span><span class="va">x</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
@@ -82,6 +83,12 @@ object do the same. Neither package is needed to call these functions.</p>
 <dd><p>If <code>TRUE</code>, the intervals are the joint band of
 <a href="confint.boundary_check.html">confint()</a> rather than pointwise intervals. It
 needs <code>boundary_check(joint = TRUE)</code>.</p></dd>
+
+
+<dt id="arg-exponentiate">exponentiate<a class="anchor" aria-label="anchor" href="#arg-exponentiate"></a></dt>
+<dd><p>If <code>TRUE</code>, return odds ratios: <code>estimate</code>, <code>conf.low</code>
+and <code>conf.high</code> are exponentials, and <code>std.error</code> stays on the log odds
+scale, as in 'broom'. Only for <code>boundary_check(model = "logit", effect = "log_odds")</code>.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
@@ -139,7 +146,7 @@ of definitions. <code>joint = TRUE</code> changes <code>conf.low</code> and <cod
 <span class="r-out co"><span class="r-pr">#&gt;</span>   n.definitions     gap.min    gap.max official.estimate official.std.error</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1            32 -0.06752676 0.03259629       -0.04203571         0.03550358</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   joint.crit border.p.value fragility</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1   2.777499         0.4142       Inf</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1   2.777499      0.4142586       Inf</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

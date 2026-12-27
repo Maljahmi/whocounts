@@ -19,7 +19,8 @@ border_report(
   digits = 2,
   unit = NULL,
   group_labels = NULL,
-  file = NULL
+  file = NULL,
+  min_change = 0
 )
 
 # S3 method for class 'border_report'
@@ -57,6 +58,13 @@ plot(x, ...)
 
   A path ending in `.md`. If given, the text and the markdown table are
   written there and a message says so. Any other extension is an error.
+
+- min_change:
+
+  As in
+  [`border_fragility()`](https://maljahmi.github.io/whocounts/reference/border_fragility.md):
+  ignore differences from the official gap smaller than this, in units
+  of the outcome (before `scale`).
 
 - ...:
 
@@ -112,10 +120,10 @@ border_report(res, scale = 100, unit = "log points x 100")
 #> The official definition (core + Delta + Hills) gives a gap of -4.20 log points x 100 (SE 3.55; 95% interval -11.19 to 2.78).
 #> The gap was estimated under 32 of 32 possible definitions.
 #> Over these definitions the gap runs from -6.75 (core + Delta + Islands + Plains) to 3.26 log points x 100 (core), so its sign depends on the definition.
-#> Allowing for the search over definitions, the 95% interval for the gap under core + Delta + Islands + Plains is [-15.59, 2.08] and under core is [-9.23, 16.53] log points x 100.
+#> Allowing for the search over definitions, the 95% interval for the lowest gap, whichever definition has it, is [-15.59, 2.08] and for the highest gap [-9.23, 16.53] log points x 100.
 #> 30 of 32 estimated definitions agree with the official definition on sign and significance at the 95% level, the official one included.
-#> Border test: the largest difference from the official definition is 7.46 log points x 100 (SE 4.00) for core; joint p = 0.4142 over 31 definitions.
-#> No definition examined moved the gap by more than sampling noise, up to 121.1% of the category.
+#> Border test: the largest difference from the official definition is 7.46 log points x 100 (SE 4.00) for core; joint p = 0.4143 over 31 definitions.
+#> No definition examined moved the gap by more than sampling noise, up to 121.1% of the category. In a small sample this can mean only that the data cannot tell.
 #> The reference group changes with the definition: a group that is switched off joins it when its rows qualify.
 #> Standard errors use Taylor linearization for the stratified, clustered design (30 strata, 1,200 clusters), with 330 degrees of freedom for the official definition.
 #> 

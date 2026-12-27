@@ -10,8 +10,8 @@
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="whocounts: Test Whether a Finding Depends on Who Counts in a Group">
-<meta name="description" content="When a population category has a contested border (which origins count as Middle Eastern or North African, as Hispanic, or as Asian), a gap measured between that category and a reference group depends on where the border is drawn. Given K contested groups, the package estimates the gap under all 2^K in-or-out definitions as a weighted least-squares coefficient, with optional controls and fixed effects, and with design-based standard errors for stratified, clustered samples (the linearization estimator of the survey package) or for replicate weights. The rows are read once, so hundreds of definitions take seconds to minutes. It reports the range of estimates, a simultaneous confidence band over all definitions, the smallest change to the border that moves the gap by more than sampling noise, how much each group moves the gap, and how the category's size and makeup change.">
-<meta property="og:description" content="When a population category has a contested border (which origins count as Middle Eastern or North African, as Hispanic, or as Asian), a gap measured between that category and a reference group depends on where the border is drawn. Given K contested groups, the package estimates the gap under all 2^K in-or-out definitions as a weighted least-squares coefficient, with optional controls and fixed effects, and with design-based standard errors for stratified, clustered samples (the linearization estimator of the survey package) or for replicate weights. The rows are read once, so hundreds of definitions take seconds to minutes. It reports the range of estimates, a simultaneous confidence band over all definitions, the smallest change to the border that moves the gap by more than sampling noise, how much each group moves the gap, and how the category's size and makeup change.">
+<meta name="description" content="When a population category has a contested border (which origins count as Middle Eastern or North African, as Hispanic, or as Asian), a gap measured between that category and a reference group depends on where the border is drawn. Given K contested groups, the package estimates the gap under all 2^K in-or-out definitions as a weighted least-squares coefficient or, for a binary outcome, as a difference in probability or log odds ratio from a logit model, with optional controls and fixed effects, and with design-based standard errors for stratified, clustered samples (the linearization estimator of the survey package) or for replicate weights. The rows are read once, so hundreds of definitions take seconds to minutes. It reports the range of estimates, a simultaneous confidence band over all definitions, the smallest change to the border that moves the gap by more than sampling noise, how much each group moves the gap, and how the category's size and makeup change.">
+<meta property="og:description" content="When a population category has a contested border (which origins count as Middle Eastern or North African, as Hispanic, or as Asian), a gap measured between that category and a reference group depends on where the border is drawn. Given K contested groups, the package estimates the gap under all 2^K in-or-out definitions as a weighted least-squares coefficient or, for a binary outcome, as a difference in probability or log odds ratio from a logit model, with optional controls and fixed effects, and with design-based standard errors for stratified, clustered samples (the linearization estimator of the survey package) or for replicate weights. The rows are read once, so hundreds of definitions take seconds to minutes. It reports the range of estimates, a simultaneous confidence band over all definitions, the smallest change to the border that moves the gap by more than sampling noise, how much each group moves the gap, and how the category's size and makeup change.">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="index.html">whocounts</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -35,7 +35,8 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="articles/disability.html">Disability and employment: which difficulties count?</a></li>
+<li><a class="dropdown-item" href="articles/plain-r.html">What each function does, next to the plain R code</a></li>
+    <li><a class="dropdown-item" href="articles/disability.html">Disability and employment: which difficulties count?</a></li>
     <li><a class="dropdown-item" href="articles/by-field.html">Field guides: where the border is contested</a></li>
     <li><a class="dropdown-item" href="articles/overlapping-markers.html">A worked example: overlapping markers</a></li>
   </ul>
@@ -58,12 +59,14 @@
 <div class="page-header"><h1 id="whocounts">whocounts<a class="anchor" aria-label="anchor" href="#whocounts"></a>
 </h1></div>
 <p>Many findings compare one group with everyone else: people with a disability, people in poverty, the unemployed, Hispanic Americans. Someone had to decide who counts as being in the group. <code>whocounts</code> tests whether a finding depends on that decision: it measures the gap under every version of it that you list and shows how far the answer moves.</p>
+<p>Four words used below. The <em>gap</em> is the difference between the group and everyone it is compared with. The <em>official</em> definition is the one your field already uses. The <em>border</em> is the line between who is in and who is out, and people are <em>moved</em> when a different definition counts them differently.</p>
 <div class="section level2">
 <h2 id="two-definitions-you-already-have">Two definitions you already have<a class="anchor" aria-label="anchor" href="#two-definitions-you-already-have"></a>
 </h2>
 <p>If you have two or three complete definitions, each a TRUE/FALSE column, <code><a href="reference/compare_definitions.html">compare_definitions()</a></code> gives the gap under each and the difference between them. It builds the overlapping cells for you.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">acs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/transform.html" class="external-link">transform</a></span><span class="op">(</span><span class="va">acs_disability</span>, sensory <span class="op">=</span> <span class="va">hearing</span> <span class="op">+</span> <span class="va">vision</span> <span class="op">&gt;</span> <span class="fl">0</span>, physical <span class="op">=</span> <span class="va">ambulatory</span> <span class="op">+</span> <span class="va">selfcare</span> <span class="op">+</span> <span class="va">independent</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/Maljahmi/whocounts" class="external-link">whocounts</a></span><span class="op">)</span></span>
+<span><span class="va">acs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/transform.html" class="external-link">transform</a></span><span class="op">(</span><span class="va">acs_disability</span>, sensory <span class="op">=</span> <span class="va">hearing</span> <span class="op">+</span> <span class="va">vision</span> <span class="op">&gt;</span> <span class="fl">0</span>, physical <span class="op">=</span> <span class="va">ambulatory</span> <span class="op">+</span> <span class="va">selfcare</span> <span class="op">+</span> <span class="va">independent</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span></span>
 <span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/compare_definitions.html">compare_definitions</a></span><span class="op">(</span><span class="va">acs</span>, <span class="st">"employed"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>Sensory <span class="op">=</span> <span class="st">"sensory"</span>, Physical <span class="op">=</span> <span class="st">"physical"</span><span class="op">)</span>, weights <span class="op">=</span> <span class="st">"PWGTP"</span>, repweights <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"PWGTP"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">80</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/border_report.html">border_report</a></span><span class="op">(</span><span class="va">res</span>, scale <span class="op">=</span> <span class="fl">100</span>, digits <span class="op">=</span> <span class="fl">1</span>, unit <span class="op">=</span> <span class="st">"percentage points"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Overlap: 102 in both (Sensory and Physical), 412 in Physical only, 204 in Sensory only; 5,261 in none of them.</span></span>
@@ -79,8 +82,7 @@
 </h2>
 <p>The American Community Survey asks about six kinds of difficulty (hearing, vision, cognitive, ambulatory, self-care, independent living). The Census Bureau counts a person as having a disability if any answer is yes. Other work counts only some. <code>acs_disability</code>, shipped with the package, is Maine in 2024, ages 25 to 61. Six yes/no questions give 64 definitions.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/Maljahmi/whocounts" class="external-link">whocounts</a></span><span class="op">)</span></span>
-<span><span class="va">six</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"hearing"</span>, <span class="st">"vision"</span>, <span class="st">"cognitive"</span>, <span class="st">"ambulatory"</span>, <span class="st">"selfcare"</span>, <span class="st">"independent"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">six</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"hearing"</span>, <span class="st">"vision"</span>, <span class="st">"cognitive"</span>, <span class="st">"ambulatory"</span>, <span class="st">"selfcare"</span>, <span class="st">"independent"</span><span class="op">)</span></span>
 <span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/boundary_check.html">boundary_check</a></span><span class="op">(</span><span class="va">acs_disability</span>, outcome <span class="op">=</span> <span class="st">"employed"</span>, groups <span class="op">=</span> <span class="va">six</span>, official <span class="op">=</span> <span class="va">six</span>,</span>
 <span>                      fixed_reference <span class="op">=</span> <span class="cn">TRUE</span>, controls <span class="op">=</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/AsIs.html" class="external-link">I</a></span><span class="op">(</span><span class="va">age</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span> <span class="op">+</span> <span class="va">sex</span> <span class="op">+</span> <span class="va">educ</span>,</span>
 <span>                      weights <span class="op">=</span> <span class="st">"PWGTP"</span>, repweights <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"PWGTP"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">80</span><span class="op">)</span>, rep_type <span class="op">=</span> <span class="st">"sdr"</span>,</span>
@@ -91,7 +93,7 @@
 <span><span class="co">#&gt; The gap was estimated under 63 of 64 possible definitions.</span></span>
 <span><span class="co">#&gt; 1 could not be estimated (empty category or reference).</span></span>
 <span><span class="co">#&gt; Over these definitions the largest gap (farthest below zero) is -68.8 (selfcare) and the smallest (closest to zero) is -19.4 percentage points (hearing).</span></span>
-<span><span class="co">#&gt; Allowing for the search over definitions, the 95% interval for the gap under selfcare is [-81.7, -55.8] and under hearing is [-34.6, -4.1] percentage points.</span></span>
+<span><span class="co">#&gt; Allowing for the search over definitions, the 95% interval for the lowest gap, whichever definition has it, is [-81.7, -55.8] and for the highest gap [-34.7, -4.1] percentage points.</span></span>
 <span><span class="co">#&gt; 63 of 63 estimated definitions agree with the official definition on sign and significance at the 95% level, the official one included.</span></span>
 <span><span class="co">#&gt; Border test: the largest difference from the official definition is -23.2 percentage points (SE 2.8) for selfcare + independent; joint p &lt; 0.0001 over 62 definitions.</span></span>
 <span><span class="co">#&gt; The smallest reclassification that moves the gap by more than sampling noise is drop hearing, which moves 13.7% of the official category; the gap becomes -36.7 percentage points.</span></span>
@@ -127,8 +129,8 @@
 </ul>
 <p>Not for you if:</p>
 <ul>
-<li>your model is a logit or reports odds ratios (linear models only);</li>
-<li>what you doubt is the choice of controls, not of group (use a specification-curve tool, or run <code><a href="reference/boundary_check.html">boundary_check()</a></code> once per model);</li>
+<li>your model is neither linear nor a logit (counts, survival, multilevel);</li>
+<li>you doubt only the controls, not the group (use a specification-curve tool; if you doubt both, <code><a href="reference/compare_controls.html">compare_controls()</a></code> shows which moves the answer more);</li>
 <li>you have more than 12 contested groups and want the joint band (the limit is 20 groups, without the band).</li>
 </ul>
 <p>The package was built for a study of how the border of the Middle Eastern and North African category changes earnings gaps in the American Community Survey, where nine groups give 512 definitions.</p>
@@ -153,7 +155,7 @@
 <li>
 <strong>Border test:</strong> asks whether any definition’s gap differs from the official one by more than sampling noise.</li>
 <li>
-<strong>Fragility:</strong> the smallest share of the official group that would have to be reclassified to move the gap by more than sampling noise. “Robust up to 32%” means no definition searched moves it by that much, up to 32%.</li>
+<strong>Fragility:</strong> the smallest share of the official group that would have to be reclassified to move the gap by more than sampling noise. “Robust up to 32%” means no definition searched moves it by that much, up to 32%. In a small sample that can mean only that the data cannot tell. Set <code>min_change</code> to ignore differences too small to matter.</li>
 </ul>
 </div>
 <div class="section level2">
@@ -176,6 +178,10 @@
 <tr>
 <td align="left"><code><a href="reference/boundary_check.html">boundary_check()</a></code></td>
 <td align="left">The gap and standard error under every definition, with the covariance across them</td>
+</tr>
+<tr>
+<td align="left"><code><a href="reference/compare_controls.html">compare_controls()</a></code></td>
+<td align="left">The same check under several sets of controls: does the definition or the adjustment move the answer more?</td>
 </tr>
 <tr>
 <td align="left"><code><a href="reference/border_report.html">border_report()</a></code></td>
@@ -227,15 +233,23 @@
 </tr>
 </tbody>
 </table>
-<p><code><a href="articles/whocounts.html">vignette("whocounts")</a></code> walks through every function on simulated data. <code><a href="articles/overlapping-markers.html">vignette("overlapping-markers")</a></code> is a worked example with a 0/1 outcome and replicate weights. <code><a href="articles/disability.html">vignette("disability")</a></code> is the example above in full, with a checklist for a methods section.</p>
+<p>The guides are on the <a href="https://maljahmi.github.io/whocounts/articles/index.html">help site</a>; to have them in R as well, install with <code>build_vignettes = TRUE</code>. <code><a href="articles/plain-r.html">vignette("plain-r")</a></code> explains each function next to the ordinary R code it replaces. <code><a href="articles/whocounts.html">vignette("whocounts")</a></code> walks through every function on simulated data. <code><a href="articles/overlapping-markers.html">vignette("overlapping-markers")</a></code> is a worked example with a 0/1 outcome and replicate weights. <code><a href="articles/disability.html">vignette("disability")</a></code> is the example above in full, with a checklist for a methods section.</p>
+</div>
+<div class="section level2">
+<h2 id="using-it-with-an-ai-assistant">Using it with an AI assistant<a class="anchor" aria-label="anchor" href="#using-it-with-an-ai-assistant"></a>
+</h2>
+<p>The help site has a plain-text index for AI tools at <a href="https://maljahmi.github.io/whocounts/llms.txt" class="uri">https://maljahmi.github.io/whocounts/llms.txt</a>. The package also ships a skill file that tells an assistant when to use it, which function to call and what not to claim. This prints its location, so you can copy the folder to where your assistant keeps skills:</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"skills"</span>, <span class="st">"whocounts"</span>, package <span class="op">=</span> <span class="st">"whocounts"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="limits">Limits<a class="anchor" aria-label="anchor" href="#limits"></a>
 </h2>
 <ul>
+<li>A definition with fewer than 10 people in the group or the comparison group is not estimated (<code>min_n</code>), because its standard error would be far too small.</li>
 <li>2^K definitions are 2^K tests. Report the whole range or the joint band, not the definition you prefer.</li>
 <li>Up to 20 groups; the covariance across definitions, and so the joint band, stops at 12 (4,096 definitions). Splitting a group doubles the number of definitions.</li>
-<li>Linear models only. <code>fe</code> takes one fixed-effect dimension.</li>
+<li>Linear models, and logit models for a 0/1 outcome (<code>model = "logit"</code>, slower). <code>fe</code> takes one fixed-effect dimension.</li>
 <li>Few clusters are a problem. A category that sits in few clusters gets wider intervals, from its own degrees of freedom (clusters minus strata for every definition, as before 0.3.2, covered the true gap only 88.9% of the time in one simulation). With 20 clusters the joint band covered as little as 90.4%.</li>
 <li>With controls, a gap is a regression coefficient, which weights groups by more than their population shares. <code>fixed_reference = TRUE</code> holds the reference still. See “What the gap averages” in <code><a href="reference/boundary_check.html">?boundary_check</a></code>.</li>
 <li>Public files without a sample design, such as the CPS basic monthly file, give only approximate standard errors.</li>
@@ -245,7 +259,7 @@
 <div class="section level2">
 <h2 id="citation">Citation<a class="anchor" aria-label="anchor" href="#citation"></a>
 </h2>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/citation.html" class="external-link">citation</a></span><span class="op">(</span><span class="st">"whocounts"</span><span class="op">)</span></span></code></pre></div>
 </div>
 </div>

@@ -7,6 +7,12 @@ tests whether a finding depends on that decision: it measures the gap
 under every version of it that you list and shows how far the answer
 moves.
 
+Four words used below. The *gap* is the difference between the group and
+everyone it is compared with. The *official* definition is the one your
+field already uses. The *border* is the line between who is in and who
+is out, and people are *moved* when a different definition counts them
+differently.
+
 ## Two definitions you already have
 
 If you have two or three complete definitions, each a TRUE/FALSE column,
@@ -16,6 +22,7 @@ overlapping cells for you.
 
 ``` r
 
+library(whocounts)
 acs <- transform(acs_disability, sensory = hearing + vision > 0, physical = ambulatory + selfcare + independent > 0)
 res <- compare_definitions(acs, "employed", c(Sensory = "sensory", Physical = "physical"), weights = "PWGTP", repweights = paste0("PWGTP", 1:80))
 border_report(res, scale = 100, digits = 1, unit = "percentage points")
@@ -46,7 +53,6 @@ definitions.
 
 ``` r
 
-library(whocounts)
 six <- c("hearing", "vision", "cognitive", "ambulatory", "selfcare", "independent")
 res <- boundary_check(acs_disability, outcome = "employed", groups = six, official = six,
                       fixed_reference = TRUE, controls = ~ age + I(age^2) + sex + educ,
@@ -61,7 +67,7 @@ border_report(res, scale = 100, digits = 1, unit = "percentage points")
 #> The gap was estimated under 63 of 64 possible definitions.
 #> 1 could not be estimated (empty category or reference).
 #> Over these definitions the largest gap (farthest below zero) is -68.8 (selfcare) and the smallest (closest to zero) is -19.4 percentage points (hearing).
-#> Allowing for the search over definitions, the 95% interval for the gap under selfcare is [-81.7, -55.8] and under hearing is [-34.6, -4.1] percentage points.
+#> Allowing for the search over definitions, the 95% interval for the lowest gap, whichever definition has it, is [-81.7, -55.8] and for the highest gap [-34.7, -4.1] percentage points.
 #> 63 of 63 estimated definitions agree with the official definition on sign and significance at the 95% level, the official one included.
 #> Border test: the largest difference from the official definition is -23.2 percentage points (SE 2.8) for selfcare + independent; joint p < 0.0001 over 62 definitions.
 #> The smallest reclassification that moves the gap by more than sampling noise is drop hearing, which moves 13.7% of the official category; the gap becomes -36.7 percentage points.
@@ -117,11 +123,12 @@ with the calls and the checked results
 
 Not for you if:
 
-- your model is a logit or reports odds ratios (linear models only);
-- what you doubt is the choice of controls, not of group (use a
-  specification-curve tool, or run
-  [`boundary_check()`](https://maljahmi.github.io/whocounts/reference/boundary_check.md)
-  once per model);
+- your model is neither linear nor a logit (counts, survival,
+  multilevel);
+- you doubt only the controls, not the group (use a specification-curve
+  tool; if you doubt both,
+  [`compare_controls()`](https://maljahmi.github.io/whocounts/reference/compare_controls.md)
+  shows which moves the answer more);
 - you have more than 12 contested groups and want the joint band (the
   limit is 20 groups, without the band).
 
@@ -151,7 +158,8 @@ remotes::install_github("Maljahmi/whocounts")
 - **Fragility:** the smallest share of the official group that would
   have to be reclassified to move the gap by more than sampling noise.
   “Robust up to 32%” means no definition searched moves it by that much,
-  up to 32%.
+  up to 32%. In a small sample that can mean only that the data cannot
+  tell. Set `min_change` to ignore differences too small to matter.
 
 ## Functions
 
@@ -159,6 +167,7 @@ remotes::install_github("Maljahmi/whocounts")
 |:---|:---|
 | [`compare_definitions()`](https://maljahmi.github.io/whocounts/reference/compare_definitions.md) | Two or three whole definitions you already have: each gap and the difference between them |
 | [`boundary_check()`](https://maljahmi.github.io/whocounts/reference/boundary_check.md) | The gap and standard error under every definition, with the covariance across them |
+| [`compare_controls()`](https://maljahmi.github.io/whocounts/reference/compare_controls.md) | The same check under several sets of controls: does the definition or the adjustment move the answer more? |
 | [`border_report()`](https://maljahmi.github.io/whocounts/reference/border_report.md) | One call: the main results as plain sentences and a table, optionally written to a `.md` file |
 | [`summary()`](https://rdrr.io/r/base/summary.html), [`plot()`](https://rdrr.io/r/graphics/plot.default.html) | The range, the joint band, the border test; a specification curve |
 | [`border_fragility()`](https://maljahmi.github.io/whocounts/reference/border_fragility.md) | The smallest reclassification that moves the gap by more than sampling noise |
@@ -169,6 +178,11 @@ remotes::install_github("Maljahmi/whocounts")
 | [`cut_groups()`](https://maljahmi.github.io/whocounts/reference/cut_groups.md), [`nested_definitions()`](https://maljahmi.github.io/whocounts/reference/nested_definitions.md), [`keep_definitions()`](https://maljahmi.github.io/whocounts/reference/keep_definitions.md) | Categories defined by a cutoff (a poverty line, a BMI cutoff) |
 | [`in_any()`](https://maljahmi.github.io/whocounts/reference/in_any.md) | Membership when a person can qualify through several variables |
 
+The guides are on the [help
+site](https://maljahmi.github.io/whocounts/articles/index.html); to have
+them in R as well, install with `build_vignettes = TRUE`.
+[`vignette("plain-r")`](https://maljahmi.github.io/whocounts/articles/plain-r.md)
+explains each function next to the ordinary R code it replaces.
 [`vignette("whocounts")`](https://maljahmi.github.io/whocounts/articles/whocounts.md)
 walks through every function on simulated data.
 [`vignette("overlapping-markers")`](https://maljahmi.github.io/whocounts/articles/overlapping-markers.md)
@@ -176,14 +190,31 @@ is a worked example with a 0/1 outcome and replicate weights.
 [`vignette("disability")`](https://maljahmi.github.io/whocounts/articles/disability.md)
 is the example above in full, with a checklist for a methods section.
 
+## Using it with an AI assistant
+
+The help site has a plain-text index for AI tools at
+<https://maljahmi.github.io/whocounts/llms.txt>. The package also ships
+a skill file that tells an assistant when to use it, which function to
+call and what not to claim. This prints its location, so you can copy
+the folder to where your assistant keeps skills:
+
+``` r
+
+system.file("skills", "whocounts", package = "whocounts")
+```
+
 ## Limits
 
+- A definition with fewer than 10 people in the group or the comparison
+  group is not estimated (`min_n`), because its standard error would be
+  far too small.
 - 2^K definitions are 2^K tests. Report the whole range or the joint
   band, not the definition you prefer.
 - Up to 20 groups; the covariance across definitions, and so the joint
   band, stops at 12 (4,096 definitions). Splitting a group doubles the
   number of definitions.
-- Linear models only. `fe` takes one fixed-effect dimension.
+- Linear models, and logit models for a 0/1 outcome (`model = "logit"`,
+  slower). `fe` takes one fixed-effect dimension.
 - Few clusters are a problem. A category that sits in few clusters gets
   wider intervals, from its own degrees of freedom (clusters minus
   strata for every definition, as before 0.3.2, covered the true gap
@@ -219,6 +250,9 @@ citation("whocounts")
   : Estimate a gap under every way of drawing a category's border
 - [`compare_definitions()`](https://maljahmi.github.io/whocounts/reference/compare_definitions.md)
   : Compare two or three whole definitions of a group
+- [`compare_controls()`](https://maljahmi.github.io/whocounts/reference/compare_controls.md)
+  [`print(`*`<control_check>`*`)`](https://maljahmi.github.io/whocounts/reference/compare_controls.md)
+  : Does the answer depend on who counts, or on the controls?
 - [`in_any()`](https://maljahmi.github.io/whocounts/reference/in_any.md)
   : Flag rows where any of several columns takes one of the given values
 
@@ -306,6 +340,8 @@ citation("whocounts")
 
 - [Getting started with
   whocounts](https://maljahmi.github.io/whocounts/articles/whocounts.md):
+- [What each function does, next to the plain R
+  code](https://maljahmi.github.io/whocounts/articles/plain-r.md):
 - [Disability and employment: which difficulties
   count?](https://maljahmi.github.io/whocounts/articles/disability.md):
 - [Field guides: where the border is

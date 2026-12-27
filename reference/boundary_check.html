@@ -3,13 +3,15 @@
 and estimates the gap between the category and a reference group under
 every resulting definition: \(2^K\) definitions for \(K\) contested
 groups. Each gap is the coefficient on category membership in a weighted
-least-squares regression of outcome, with optional controls and fixed
+least-squares regression of outcome (or, for a 0/1 outcome, comes from a
+logit model if you ask for one), with optional controls and fixed
 effects, and has a design-based standard error for stratified, clustered
 samples or for replicate weights."><meta property="og:description" content="boundary_check() switches each contested group in and out of a category
 and estimates the gap between the category and a reference group under
 every resulting definition: \(2^K\) definitions for \(K\) contested
 groups. Each gap is the coefficient on category membership in a weighted
-least-squares regression of outcome, with optional controls and fixed
+least-squares regression of outcome (or, for a 0/1 outcome, comes from a
+logit model if you ask for one), with optional controls and fixed
 effects, and has a design-based standard error for stratified, clustered
 samples or for replicate weights."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -19,7 +21,7 @@ samples or for replicate weights."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">whocounts</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -31,7 +33,8 @@ samples or for replicate weights."></head><body>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/disability.html">Disability and employment: which difficulties count?</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/plain-r.html">What each function does, next to the plain R code</a></li>
+    <li><a class="dropdown-item" href="../articles/disability.html">Disability and employment: which difficulties count?</a></li>
     <li><a class="dropdown-item" href="../articles/by-field.html">Field guides: where the border is contested</a></li>
     <li><a class="dropdown-item" href="../articles/overlapping-markers.html">A worked example: overlapping markers</a></li>
   </ul></li>
@@ -57,7 +60,8 @@ samples or for replicate weights."></head><body>
 and estimates the gap between the category and a reference group under
 every resulting definition: \(2^K\) definitions for \(K\) contested
 groups. Each gap is the coefficient on category membership in a weighted
-least-squares regression of <code>outcome</code>, with optional controls and fixed
+least-squares regression of <code>outcome</code> (or, for a 0/1 outcome, comes from a
+logit model if you ask for one), with optional controls and fixed
 effects, and has a design-based standard error for stratified, clustered
 samples or for replicate weights.</p>
     </div>
@@ -91,7 +95,10 @@ samples or for replicate weights.</p>
 <span>  label <span class="op">=</span> <span class="st">"category"</span>,</span>
 <span>  check <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  verbose <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  design <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  design <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  model <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"linear"</span>, <span class="st">"logit"</span><span class="op">)</span>,</span>
+<span>  effect <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"difference"</span>, <span class="st">"log_odds"</span><span class="op">)</span>,</span>
+<span>  min_n <span class="op">=</span> <span class="fl">10</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -105,7 +112,7 @@ when <code>design</code> is given.</p></dd>
 
 
 <dt id="arg-outcome">outcome<a class="anchor" aria-label="anchor" href="#arg-outcome"></a></dt>
-<dd><p>Name of the numeric outcome column.</p></dd>
+<dd><p>Name of the outcome column, numeric or TRUE/FALSE.</p></dd>
 
 
 <dt id="arg-groups">groups<a class="anchor" aria-label="anchor" href="#arg-groups"></a></dt>
@@ -242,6 +249,23 @@ the fast algebra disagrees.</p></dd>
 <code>weights</code>, <code>strata</code>, <code>cluster</code>, and the replicate arguments; see Survey
 design objects.</p></dd>
 
+
+<dt id="arg-model">model<a class="anchor" aria-label="anchor" href="#arg-model"></a></dt>
+<dd><p><code>"linear"</code> (the default) or, for a 0/1 outcome, <code>"logit"</code>; see
+Logit models.</p></dd>
+
+
+<dt id="arg-effect">effect<a class="anchor" aria-label="anchor" href="#arg-effect"></a></dt>
+<dd><p>With <code>model = "logit"</code>, what each gap is: <code>"difference"</code> (the
+default), the average difference in predicted probability, or
+<code>"log_odds"</code>, the coefficient, whose exponential is the odds ratio.</p></dd>
+
+
+<dt id="arg-min-n">min_n<a class="anchor" aria-label="anchor" href="#arg-min-n"></a></dt>
+<dd><p>Smallest number of people (rows with positive weight) the
+category and the reference must each have. A definition below it is not
+estimated, with a warning; see Small groups.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -332,6 +356,31 @@ rescaled (for example, a subsample's weights multiplied up), rescale the
 replicate weights the same way.</p>
     </div>
     <div class="section level2">
+    <h2 id="logit-models">Logit models<a class="anchor" aria-label="anchor" href="#logit-models"></a></h2>
+
+
+<p>With <code>model = "logit"</code>, each definition gets its own weighted logistic
+regression of the 0/1 outcome on membership, the controls and the fixed
+effects (as indicators, at most 50 levels). With <code>effect = "difference"</code>
+the gap is the average, over the people in that definition's sample, of the
+predicted probability if in the category minus the predicted probability if
+not, holding their controls as they are. This is on the same scale as the
+linear model's gap. With <code>effect = "log_odds"</code> it is the coefficient;
+<code>tidy_boundary(exponentiate = TRUE)</code> gives odds ratios.</p>
+<p>Prefer the difference when you compare definitions. With controls, an odds
+ratio also moves with how much outcome variation is left unexplained, so two
+definitions can have different odds ratios although the probabilities differ
+by the same amount (Mood, 2010).</p>
+<p>Standard errors use the same design as the linear model. For the difference
+they include the sampling of the people averaged over, so they can be a
+little different from software that treats those people as fixed. A
+definition in which everyone, or no one, on one side has the outcome has no
+finite odds ratio and is reported as not estimable. Every definition is
+fitted separately, so this is slower than the linear model, most of all with
+many replicate weights and controls that take many values. The by-side part of
+<code><a href="decompose_change.html">decompose_change()</a></code> is not available.</p>
+    </div>
+    <div class="section level2">
     <h2 id="survey-design-objects">Survey design objects<a class="anchor" aria-label="anchor" href="#survey-design-objects"></a></h2>
 
 
@@ -378,6 +427,19 @@ of freedom, is far below the number of replicates. (Before 0.6.0 it was
 always replicates minus one.) Setting <code>df</code> uses that number everywhere.</p>
     </div>
     <div class="section level2">
+    <h2 id="small-groups">Small groups<a class="anchor" aria-label="anchor" href="#small-groups"></a></h2>
+
+
+<p>The standard error of a gap for a group of one is too small, because one
+person shows no variation, and with a handful of people it is still too
+small. In simulations with no true gap, a group of one was "significant" at
+the 5% level in most samples, and it carried the joint tests with it. So
+definitions with fewer than <code>min_n</code> people on either side are left out: their
+gaps are <code>NA</code>, and the band and tests skip them. The default of 10 removes the
+worst cases, not every distortion; with 10 to 30 people read the result with
+care. <code>min_n = 1</code> estimates everything, as versions before 0.8.0 did.</p>
+    </div>
+    <div class="section level2">
     <h2 id="joint-inference">Joint inference<a class="anchor" aria-label="anchor" href="#joint-inference"></a></h2>
 
 
@@ -421,6 +483,9 @@ applicants. <em>Econometrica</em>, 66(2), 249–288.</p>
 <p>Aronow, P. M., and Samii, C. (2016). Does regression produce
 representative estimates of causal effects? <em>American Journal of
 Political Science</em>, 60(1), 250–267.</p>
+<p>Mood, C. (2010). Logistic regression: Why we cannot do what we think we
+can do, and what we can do about it. <em>European Sociological Review</em>,
+26(1), 67–82.</p>
 <p>Sloczynski, T. (2022). Interpreting OLS estimands when treatment effects
 are heterogeneous: Smaller groups get larger weights. <em>Review of
 Economics and Statistics</em>, 104(3), 501–509.</p>
@@ -455,7 +520,7 @@ Economics and Statistics</em>, 104(3), 501–509.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> No definition's gap differs from the official one by more than sampling noise.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Border fragility: none; no definition, moving up to 121.1% of the official category, differs by more than sampling noise.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Joint 95% band over all definitions: critical value 2.77 (pointwise 1.97); it excludes zero for 0 of 32.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Does the border matter? Largest difference from the official definition: +0.05 (SE 0.02) for core + Hills; joint p = 0.2804 over 31 definitions.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Does the border matter? Largest difference from the official definition: +0.05 (SE 0.02) for core + Hills; joint p = 0.2799 over 31 definitions.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Named definitions:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Wide -0.05 (SE 0.03)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Average change in the gap from including each group, over all definitions:</span>
@@ -490,6 +555,18 @@ Economics and Statistics</em>, 104(3), 501–509.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Official definition (core + Delta + Hills): gap -0.029 (SE 0.033)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Every definition: -0.053 to 0.048; 32 of 32 agree with the official one on sign and significance (not significant)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Joint 95% band: critical value 2.78</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># A 0/1 outcome with a logit model: gaps are differences in probability</span></span></span>
+<span class="r-in"><span><span class="va">six</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"hearing"</span>, <span class="st">"vision"</span>, <span class="st">"cognitive"</span>, <span class="st">"ambulatory"</span>, <span class="st">"selfcare"</span>, <span class="st">"independent"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">boundary_check</span><span class="op">(</span><span class="va">acs_disability</span>, <span class="st">"employed"</span>, groups <span class="op">=</span> <span class="va">six</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">]</span>, official <span class="op">=</span> <span class="va">six</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">]</span>,</span></span>
+<span class="r-in"><span>               fixed_reference <span class="op">=</span> <span class="cn">TRUE</span>, controls <span class="op">=</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="va">sex</span>, weights <span class="op">=</span> <span class="st">"PWGTP"</span>,</span></span>
+<span class="r-in"><span>               model <span class="op">=</span> <span class="st">"logit"</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Boundary check for category: 8 definitions from 3 contested groups</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Outcome employed; controls ~age + sex; no fixed effects; 5,979 rows; 5,979 clusters in 1 strata</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Gaps are average differences in predicted probability from a logit model for each definition.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Official definition (hearing + vision + cognitive): gap -0.336 (SE 0.028)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Every definition: -0.386 to -0.210; 7 of 8 agree with the official one on sign and significance (significant, category lower)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Joint 95% band: critical value 2.52</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -8,7 +8,7 @@ of fixed shape. The test allows for having searched every definition.
 ## Usage
 
 ``` r
-border_fragility(x, level = 0.95)
+border_fragility(x, level = 0.95, min_change = 0)
 ```
 
 ## Arguments
@@ -21,6 +21,12 @@ border_fragility(x, level = 0.95)
 
   Confidence level that decides whether a difference is more than
   sampling noise.
+
+- min_change:
+
+  The smallest difference from the official gap that matters to you, in
+  units of the outcome (0.02 for two percentage points). A very large
+  sample can tell trivial differences from zero; this ignores them.
 
 ## Value
 
@@ -38,8 +44,9 @@ offered. A different list of groups, or splitting a group in two, can
 give a smaller or larger number; it says nothing about reclassifications
 that no combination of the groups produces. `moved = Inf` does not show
 that the border cannot matter: it says that no definition examined, up
-to `max_moved`, differs by more than this sample can detect. It needs
-`boundary_check(joint = TRUE)`.
+to `max_moved`, differs by more than this sample can detect. A small
+sample detects little, so `Inf` is common there and is weak evidence of
+robustness. It needs `boundary_check(joint = TRUE)`.
 
 ## Examples
 

@@ -176,7 +176,7 @@ summary(res, scale = 100)
 #> No definition's gap differs from the official one by more than sampling noise.
 #> Border fragility: none; no definition, moving up to 121.1% of the official category, differs by more than sampling noise.
 #> Joint 95% band over all definitions: critical value 2.77 (pointwise 1.97); it excludes zero for 0 of 32.
-#> Does the border matter? Largest difference from the official definition: +4.99 (SE 2.37) for core + Hills; joint p = 0.2804 over 31 definitions.
+#> Does the border matter? Largest difference from the official definition: +4.99 (SE 2.37) for core + Hills; joint p = 0.2799 over 31 definitions.
 #> Named definitions:
 #>   Narrow +2.74 (SE 4.23)
 #>   Wide   -4.56 (SE 2.80)
@@ -259,12 +259,12 @@ band for every definition, and
 
 head(confint(res))
 #>   code     name          gap         low       high
-#> 1    0   Narrow  0.027362050 -0.08988675 0.14461085
-#> 2    1     <NA> -0.042558301 -0.14003080 0.05491420
-#> 3    2     <NA>  0.005010162 -0.09367484 0.10369516
-#> 4    3 official -0.044852517 -0.13281925 0.04311421
-#> 5    4     <NA> -0.028234686 -0.12117203 0.06470265
-#> 6    5     <NA> -0.067507188 -0.15261207 0.01759769
+#> 1    0   Narrow  0.027362050 -0.08986168 0.14458578
+#> 2    1     <NA> -0.042558301 -0.14000996 0.05489336
+#> 3    2     <NA>  0.005010162 -0.09365374 0.10367407
+#> 4    3 official -0.044852517 -0.13280044 0.04309541
+#> 5    4     <NA> -0.028234686 -0.12115216 0.06468278
+#> 6    5     <NA> -0.067507188 -0.15259387 0.01757949
 ```
 
 ## Why the gap moves
@@ -416,7 +416,7 @@ glance_boundary(res)
 #>   n.definitions     gap.min    gap.max official.estimate official.std.error
 #> 1            32 -0.06750719 0.02736205       -0.04485252          0.0317725
 #>   joint.crit border.p.value fragility
-#> 1   2.768644         0.2804       Inf
+#> 1   2.768052       0.279872       Inf
 ```
 
 ## A category defined by a cutoff
@@ -459,7 +459,7 @@ summary(cutoffs, scale = 100)
 #> No definition's gap differs from the official one by more than sampling noise.
 #> Border fragility: none; no definition, moving up to 32.4% of the official category, differs by more than sampling noise.
 #> Joint 95% band over all definitions: critical value 2.23 (pointwise 1.96); it excludes zero for 3 of 3.
-#> Does the border matter? Largest difference from the official definition: +0.95 (SE 0.78) for core + from100; joint p = 0.3230 over 2 definitions.
+#> Does the border matter? Largest difference from the official definition: +0.95 (SE 0.78) for core + from100; joint p = 0.3231 over 2 definitions.
 #> Group influence is not shown: it needs every definition.
 #> Each group's own gap against the fixed reference (rows in no group):
 #>   core    -32.31 (SE 1.50)

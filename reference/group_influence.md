@@ -1,6 +1,8 @@
 # How much each group moves the gap
 
-How much each group moves the gap
+It averages over all \\2^K\\ definitions, so it stops on an object
+restricted by
+[`keep_definitions()`](https://maljahmi.github.io/whocounts/reference/keep_definitions.md).
 
 ## Usage
 
@@ -12,9 +14,7 @@ group_influence(x)
 
 - x:
 
-  A `boundary_check` object. It averages over all \\2^K\\ definitions,
-  so it stops on an object restricted by
-  [`keep_definitions()`](https://maljahmi.github.io/whocounts/reference/keep_definitions.md).
+  A `boundary_check` object.
 
 ## Value
 

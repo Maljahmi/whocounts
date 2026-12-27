@@ -9,12 +9,12 @@ these functions.
 ## Usage
 
 ``` r
-tidy_boundary(x, conf.level = 0.95, joint = FALSE)
+tidy_boundary(x, conf.level = 0.95, joint = FALSE, exponentiate = FALSE)
 
 glance_boundary(x)
 
 # S3 method for class 'boundary_check'
-tidy(x, conf.level = 0.95, joint = FALSE, ...)
+tidy(x, conf.level = 0.95, joint = FALSE, exponentiate = FALSE, ...)
 
 # S3 method for class 'boundary_check'
 glance(x, ...)
@@ -36,6 +36,13 @@ glance(x, ...)
   [confint()](https://maljahmi.github.io/whocounts/reference/confint.boundary_check.md)
   rather than pointwise intervals. It needs
   `boundary_check(joint = TRUE)`.
+
+- exponentiate:
+
+  If `TRUE`, return odds ratios: `estimate`, `conf.low` and `conf.high`
+  are exponentials, and `std.error` stays on the log odds scale, as in
+  'broom'. Only for
+  `boundary_check(model = "logit", effect = "log_odds")`.
 
 - ...:
 
@@ -94,5 +101,5 @@ glance_boundary(res)
 #>   n.definitions     gap.min    gap.max official.estimate official.std.error
 #> 1            32 -0.06752676 0.03259629       -0.04203571         0.03550358
 #>   joint.crit border.p.value fragility
-#> 1   2.777499         0.4142       Inf
+#> 1   2.777499      0.4142586       Inf
 ```

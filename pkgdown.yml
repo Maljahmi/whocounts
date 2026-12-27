@@ -5,8 +5,9 @@ articles:
   by-field: by-field.html
   disability: disability.html
   overlapping-markers: overlapping-markers.html
+  plain-r: plain-r.html
   whocounts: whocounts.html
-last_built: 2026-12-27T07:08Z
+last_built: 2026-12-27T18:23Z
 urls:
   reference: https://maljahmi.github.io/whocounts/reference
   article: https://maljahmi.github.io/whocounts/articles

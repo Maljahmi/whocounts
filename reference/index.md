@@ -6,6 +6,9 @@
   : Estimate a gap under every way of drawing a category's border
 - [`compare_definitions()`](https://maljahmi.github.io/whocounts/reference/compare_definitions.md)
   : Compare two or three whole definitions of a group
+- [`compare_controls()`](https://maljahmi.github.io/whocounts/reference/compare_controls.md)
+  [`print(`*`<control_check>`*`)`](https://maljahmi.github.io/whocounts/reference/compare_controls.md)
+  : Does the answer depend on who counts, or on the controls?
 - [`in_any()`](https://maljahmi.github.io/whocounts/reference/in_any.md)
   : Flag rows where any of several columns takes one of the given values
 

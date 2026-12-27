@@ -102,11 +102,11 @@ summary(res, scale = 100)
 #> Definitions checked: 16. Gap ranges from -13.19 to -7.20.
 #> The reference group is the same rows under every definition.
 #> 15 of 16 agree with the official definition on sign and significance.
-#> 1 could not be estimated (empty category or reference).
+#> 1 could not be estimated (empty or very small category or reference).
 #> No definition's gap differs from the official one by more than sampling noise.
 #> Border fragility: none; no definition, moving up to 75.0% of the official category, differs by more than sampling noise.
 #> Joint 95% band over all definitions: critical value 2.52 (pointwise 1.97); it excludes zero for 15 of 16.
-#> Does the border matter? Largest difference from the official definition: +2.18 (SE 0.98) for Any marker; joint p = 0.1770 over 14 definitions.
+#> Does the border matter? Largest difference from the official definition: +2.18 (SE 0.98) for Any marker; joint p = 0.1771 over 14 definitions.
 #> Named definitions:
 #>   Ancestry only -10.16 (SE 2.45)
 #>   Language only -13.19 (SE 2.72)

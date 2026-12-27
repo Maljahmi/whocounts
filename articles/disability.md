@@ -68,7 +68,7 @@ summary(res, scale = 100)
 #> Definitions checked: 64. Gap ranges from -68.76 to -19.38.
 #> The reference group is the same rows under every definition.
 #> 63 of 64 agree with the official definition on sign and significance.
-#> 1 could not be estimated (empty category or reference).
+#> 1 could not be estimated (empty or very small category or reference).
 #> Smallest change that moves the gap by more than sampling noise (fewest people moved and fewest decisions): drop hearing. 1 decision, 14% of the official category moved; gap -36.74, gap below the official one.
 #> Border fragility: 13.7% of the official category (see border_fragility()).
 #> Joint 95% band over all definitions: critical value 2.88 (pointwise 1.99); it excludes zero for 63 of 64.
@@ -137,12 +137,12 @@ rows.
 
 group_gaps(res)
 #>         group        gap         se          t df        low        high   n
-#> 1     hearing -0.1937649 0.05299510  -3.656280 79 -0.3356327 -0.05189713 177
-#> 2      vision -0.3600774 0.04927434  -7.307605 79 -0.4919847 -0.22817011 152
-#> 3   cognitive -0.3466994 0.03646401  -9.507988 79 -0.4443135 -0.24908531 524
-#> 4  ambulatory -0.5181343 0.04845845 -10.692342 79 -0.6478575 -0.38841114 299
-#> 5    selfcare -0.6876437 0.04486160 -15.328114 79 -0.8077382 -0.56754932 120
-#> 6 independent -0.5597883 0.03688974 -15.174631 79 -0.6585420 -0.46103449 359
+#> 1     hearing -0.1937649 0.05299510  -3.656280 79 -0.3351585 -0.05237132 177
+#> 2      vision -0.3600774 0.04927434  -7.307605 79 -0.4915438 -0.22861100 152
+#> 3   cognitive -0.3466994 0.03646401  -9.507988 79 -0.4439872 -0.24941157 524
+#> 4  ambulatory -0.5181343 0.04845845 -10.692342 79 -0.6474239 -0.38884473 299
+#> 5    selfcare -0.6876437 0.04486160 -15.328114 79 -0.8073368 -0.56795073 120
+#> 6 independent -0.5597883 0.03688974 -15.174631 79 -0.6582120 -0.46136457 359
 #>     pop in_official
 #> 1 18297        TRUE
 #> 2 12360        TRUE
@@ -203,8 +203,8 @@ avg
 ends <- range_ci(res)
 ends
 #>   bound definition   estimate        low        high
-#> 1   min   selfcare -0.6876437 -0.8168476 -0.55843989
-#> 2   max    hearing -0.1937649 -0.3463937 -0.04113614
+#> 1   min   selfcare -0.6876437 -0.8168283 -0.55845916
+#> 2   max    hearing -0.1937649 -0.3463709 -0.04115891
 ```
 
 [`border_fragility()`](https://maljahmi.github.io/whocounts/reference/border_fragility.md)

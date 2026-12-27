@@ -15,7 +15,7 @@ stored in x."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">whocounts</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -27,7 +27,8 @@ stored in x."></head><body>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/disability.html">Disability and employment: which difficulties count?</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/plain-r.html">What each function does, next to the plain R code</a></li>
+    <li><a class="dropdown-item" href="../articles/disability.html">Disability and employment: which difficulties count?</a></li>
     <li><a class="dropdown-item" href="../articles/by-field.html">Field guides: where the border is contested</a></li>
     <li><a class="dropdown-item" href="../articles/overlapping-markers.html">A worked example: overlapping markers</a></li>
   </ul></li>
@@ -64,7 +65,8 @@ stored in <code>x</code>.</p>
 <span>  digits <span class="op">=</span> <span class="fl">2</span>,</span>
 <span>  unit <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  group_labels <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  file <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  file <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  min_change <span class="op">=</span> <span class="fl">0</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'border_report'</span></span>
@@ -104,6 +106,11 @@ by group, used in the text and the table.</p></dd>
 <dd><p>A path ending in <code>.md</code>. If given, the text and the markdown
 table are written there and a message says so. Any other extension is an
 error.</p></dd>
+
+
+<dt id="arg-min-change">min_change<a class="anchor" aria-label="anchor" href="#arg-min-change"></a></dt>
+<dd><p>As in <code><a href="border_fragility.html">border_fragility()</a></code>: ignore differences from the
+official gap smaller than this, in units of the outcome (before <code>scale</code>).</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
@@ -151,10 +158,10 @@ given.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> The official definition (core + Delta + Hills) gives a gap of -4.20 log points x 100 (SE 3.55; 95% interval -11.19 to 2.78).</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> The gap was estimated under 32 of 32 possible definitions.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Over these definitions the gap runs from -6.75 (core + Delta + Islands + Plains) to 3.26 log points x 100 (core), so its sign depends on the definition.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Allowing for the search over definitions, the 95% interval for the gap under core + Delta + Islands + Plains is [-15.59, 2.08] and under core is [-9.23, 16.53] log points x 100.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Allowing for the search over definitions, the 95% interval for the lowest gap, whichever definition has it, is [-15.59, 2.08] and for the highest gap [-9.23, 16.53] log points x 100.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 30 of 32 estimated definitions agree with the official definition on sign and significance at the 95% level, the official one included.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Border test: the largest difference from the official definition is 7.46 log points x 100 (SE 4.00) for core; joint p = 0.4142 over 31 definitions.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> No definition examined moved the gap by more than sampling noise, up to 121.1% of the category.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Border test: the largest difference from the official definition is 7.46 log points x 100 (SE 4.00) for core; joint p = 0.4143 over 31 definitions.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> No definition examined moved the gap by more than sampling noise, up to 121.1% of the category. In a small sample this can mean only that the data cannot tell.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> The reference group changes with the definition: a group that is switched off joins it when its rows qualify.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Standard errors use Taylor linearization for the stratified, clustered design (30 strata, 1,200 clusters), with 330 degrees of freedom for the official definition.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>

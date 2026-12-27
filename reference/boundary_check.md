@@ -4,8 +4,9 @@
 category and estimates the gap between the category and a reference
 group under every resulting definition: \\2^K\\ definitions for \\K\\
 contested groups. Each gap is the coefficient on category membership in
-a weighted least-squares regression of `outcome`, with optional controls
-and fixed effects, and has a design-based standard error for stratified,
+a weighted least-squares regression of `outcome` (or, for a 0/1 outcome,
+comes from a logit model if you ask for one), with optional controls and
+fixed effects, and has a design-based standard error for stratified,
 clustered samples or for replicate weights.
 
 ## Usage
@@ -38,7 +39,10 @@ boundary_check(
   label = "category",
   check = TRUE,
   verbose = TRUE,
-  design = NULL
+  design = NULL,
+  model = c("linear", "logit"),
+  effect = c("difference", "log_odds"),
+  min_n = 10
 )
 ```
 
@@ -51,7 +55,7 @@ boundary_check(
 
 - outcome:
 
-  Name of the numeric outcome column.
+  Name of the outcome column, numeric or TRUE/FALSE.
 
 - groups:
 
@@ -187,6 +191,23 @@ boundary_check(
   `strata`, `cluster`, and the replicate arguments; see Survey design
   objects.
 
+- model:
+
+  `"linear"` (the default) or, for a 0/1 outcome, `"logit"`; see Logit
+  models.
+
+- effect:
+
+  With `model = "logit"`, what each gap is: `"difference"` (the
+  default), the average difference in predicted probability, or
+  `"log_odds"`, the coefficient, whose exponential is the odds ratio.
+
+- min_n:
+
+  Smallest number of people (rows with positive weight) the category and
+  the reference must each have. A definition below it is not estimated,
+  with a warning; see Small groups.
+
 ## Value
 
 An object of class `boundary_check`: a list whose `results` element is a
@@ -284,6 +305,33 @@ leaves those rows out of the replicate, so its standard errors differ
 slightly. If the main weights were rescaled (for example, a subsample's
 weights multiplied up), rescale the replicate weights the same way.
 
+## Logit models
+
+With `model = "logit"`, each definition gets its own weighted logistic
+regression of the 0/1 outcome on membership, the controls and the fixed
+effects (as indicators, at most 50 levels). With `effect = "difference"`
+the gap is the average, over the people in that definition's sample, of
+the predicted probability if in the category minus the predicted
+probability if not, holding their controls as they are. This is on the
+same scale as the linear model's gap. With `effect = "log_odds"` it is
+the coefficient; `tidy_boundary(exponentiate = TRUE)` gives odds ratios.
+
+Prefer the difference when you compare definitions. With controls, an
+odds ratio also moves with how much outcome variation is left
+unexplained, so two definitions can have different odds ratios although
+the probabilities differ by the same amount (Mood, 2010).
+
+Standard errors use the same design as the linear model. For the
+difference they include the sampling of the people averaged over, so
+they can be a little different from software that treats those people as
+fixed. A definition in which everyone, or no one, on one side has the
+outcome has no finite odds ratio and is reported as not estimable. Every
+definition is fitted separately, so this is slower than the linear
+model, most of all with many replicate weights and controls that take
+many values. The by-side part of
+[`decompose_change()`](https://maljahmi.github.io/whocounts/reference/decompose_change.md)
+is not available.
+
 ## Survey design objects
 
 `design` takes a design from
@@ -336,6 +384,18 @@ clusters the rank, and so the degrees of freedom, is far below the
 number of replicates. (Before 0.6.0 it was always replicates minus one.)
 Setting `df` uses that number everywhere.
 
+## Small groups
+
+The standard error of a gap for a group of one is too small, because one
+person shows no variation, and with a handful of people it is still too
+small. In simulations with no true gap, a group of one was "significant"
+at the 5% level in most samples, and it carried the joint tests with it.
+So definitions with fewer than `min_n` people on either side are left
+out: their gaps are `NA`, and the band and tests skip them. The default
+of 10 removes the worst cases, not every distortion; with 10 to 30
+people read the result with care. `min_n = 1` estimates everything, as
+versions before 0.8.0 did.
+
 ## Joint inference
 
 The \\2^K\\ gaps come from the same data, so they are correlated. With
@@ -380,6 +440,10 @@ Aronow, P. M., and Samii, C. (2016). Does regression produce
 representative estimates of causal effects? *American Journal of
 Political Science*, 60(1), 250–267.
 
+Mood, C. (2010). Logistic regression: Why we cannot do what we think we
+can do, and what we can do about it. *European Sociological Review*,
+26(1), 67–82.
+
 Sloczynski, T. (2022). Interpreting OLS estimands when treatment effects
 are heterogeneous: Smaller groups get larger weights. *Review of
 Economics and Statistics*, 104(3), 501–509.
@@ -414,7 +478,7 @@ summary(res)
 #> No definition's gap differs from the official one by more than sampling noise.
 #> Border fragility: none; no definition, moving up to 121.1% of the official category, differs by more than sampling noise.
 #> Joint 95% band over all definitions: critical value 2.77 (pointwise 1.97); it excludes zero for 0 of 32.
-#> Does the border matter? Largest difference from the official definition: +0.05 (SE 0.02) for core + Hills; joint p = 0.2804 over 31 definitions.
+#> Does the border matter? Largest difference from the official definition: +0.05 (SE 0.02) for core + Hills; joint p = 0.2799 over 31 definitions.
 #> Named definitions:
 #>   Wide -0.05 (SE 0.03)
 #> Average change in the gap from including each group, over all definitions:
@@ -449,4 +513,16 @@ boundary_check(d, outcome = "logwage", groups = contested,
 #> Official definition (core + Delta + Hills): gap -0.029 (SE 0.033)
 #> Every definition: -0.053 to 0.048; 32 of 32 agree with the official one on sign and significance (not significant)
 #> Joint 95% band: critical value 2.78
+
+# A 0/1 outcome with a logit model: gaps are differences in probability
+six <- c("hearing", "vision", "cognitive", "ambulatory", "selfcare", "independent")
+boundary_check(acs_disability, "employed", groups = six[1:3], official = six[1:3],
+               fixed_reference = TRUE, controls = ~ age + sex, weights = "PWGTP",
+               model = "logit", verbose = FALSE)
+#> Boundary check for category: 8 definitions from 3 contested groups
+#> Outcome employed; controls ~age + sex; no fixed effects; 5,979 rows; 5,979 clusters in 1 strata
+#> Gaps are average differences in predicted probability from a logit model for each definition.
+#> Official definition (hearing + vision + cognitive): gap -0.336 (SE 0.028)
+#> Every definition: -0.386 to -0.210; 7 of 8 agree with the official one on sign and significance (significant, category lower)
+#> Joint 95% band: critical value 2.52
 ```

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">whocounts</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -19,7 +19,8 @@
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/disability.html">Disability and employment: which difficulties count?</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/plain-r.html">What each function does, next to the plain R code</a></li>
+    <li><a class="dropdown-item" href="../articles/disability.html">Disability and employment: which difficulties count?</a></li>
     <li><a class="dropdown-item" href="../articles/by-field.html">Field guides: where the border is contested</a></li>
     <li><a class="dropdown-item" href="../articles/overlapping-markers.html">A worked example: overlapping markers</a></li>
   </ul></li>
@@ -39,6 +40,28 @@
       <small>Source: <a href="https://github.com/Maljahmi/whocounts/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.8.0" id="whocounts-080">whocounts 0.8.0<a class="anchor" aria-label="anchor" href="#whocounts-080"></a></h2>
+<p>Fixes, found in an independent review of the code:</p>
+<ul><li>Definitions with fewer than <code>min_n = 10</code> people in the category or the reference are no longer estimated. Their standard errors were far too small: with no true gap, a one-person group came out significant in most simulated samples, and the border test rejected far too often. <code>min_n = 1</code> gives the old behavior.</li>
+<li>
+<code><a href="../reference/border_report.html">border_report()</a></code> described the <code><a href="../reference/range_ci.html">range_ci()</a></code> intervals as intervals for two named definitions. They are for the lowest and the highest gap, whichever definition has it, and the sentence now says so. For one definition’s own joint interval use <code><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint()</a></code>.</li>
+<li>A control far from zero relative to its spread, such as a timestamp, was treated as constant and dropped, which changed the gaps. Controls are now centered and scaled first.</li>
+<li>With linearization, rows of zero weight no longer count toward a definition’s degrees of freedom.</li>
+<li>
+<code><a href="../reference/compare_definitions.html">compare_definitions()</a></code> says how many rows it left out for missing values, and accepts a 0/1 <code>subset</code> column.</li>
+<li>The border test’s p value counts the observed statistic among the draws, so it is never exactly 0.</li>
+<li>
+<code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> no longer compares definitions with an official one that could not be estimated.</li>
+</ul><p>Other gaps and standard errors of existing calls are unchanged, up to rounding. The simulated critical value of the joint band can move by about 0.1%.</p>
+<ul><li>
+<code><a href="../reference/border_fragility.html">border_fragility()</a></code> and <code><a href="../reference/border_report.html">border_report()</a></code> take <code>min_change</code>, the smallest difference that matters to you.</li>
+<li>A TRUE/FALSE outcome is accepted.</li>
+<li>New <code>model = "logit"</code> in <code><a href="../reference/boundary_check.html">boundary_check()</a></code> (and so in <code><a href="../reference/compare_definitions.html">compare_definitions()</a></code>) for a 0/1 outcome. The gap is the average difference in predicted probability, or with <code>effect = "log_odds"</code> the coefficient; <code>tidy_boundary(exponentiate = TRUE)</code> gives odds ratios. The joint band, border test, <code><a href="../reference/contrast.html">contrast()</a></code>, fragility and the other functions work as before, except the by-side part of <code><a href="../reference/decompose_change.html">decompose_change()</a></code>. Checked against <code><a href="https://rdrr.io/pkg/survey/man/svyglm.html" class="external-link">survey::svyglm()</a></code> (coefficients and standard errors), <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code> under all 80 replicate weights, and a jackknife.</li>
+<li>New <code><a href="../reference/compare_controls.html">compare_controls()</a></code>: the same check under several sets of controls, on the same rows, with a comparison of how far the gap moves with the definition and with the controls.</li>
+<li>New <code><a href="../articles/plain-r.html">vignette("plain-r")</a></code>: every function next to the ordinary R code it replaces, with checks that the two agree.</li>
+<li>New skill file for AI assistants, in <code>system.file("skills", "whocounts", package = "whocounts")</code>.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.7.0" id="whocounts-070">whocounts 0.7.0<a class="anchor" aria-label="anchor" href="#whocounts-070"></a></h2>
 <p>Estimates, standard errors and degrees of freedom of existing calls are unchanged.</p>
