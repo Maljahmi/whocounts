@@ -2,6 +2,25 @@
 
 Many findings compare one group with everyone else: people with a disability, people in poverty, the unemployed, Hispanic Americans. Someone had to decide who counts as being in the group. `whocounts` tests whether a finding depends on that decision: it measures the gap under every version of it that you list and shows how far the answer moves.
 
+## Two definitions you already have
+
+If you have two or three complete definitions, each a TRUE/FALSE column, `compare_definitions()` gives the gap under each and the difference between them. It builds the overlapping cells for you.
+
+```r
+acs <- transform(acs_disability, sensory = hearing + vision > 0, physical = ambulatory + selfcare + independent > 0)
+res <- compare_definitions(acs, "employed", c(Sensory = "sensory", Physical = "physical"), weights = "PWGTP", repweights = paste0("PWGTP", 1:80))
+border_report(res, scale = 100, digits = 1, unit = "percentage points")
+#> Overlap: 102 in both (Sensory and Physical), 412 in Physical only, 204 in Sensory only; 5,261 in none of them.
+#> The official definition (Sensory) gives a gap of -29.9 percentage points (SE 4.5; 95% interval -39.0 to -20.9).
+#> The 2 definitions you supplied were compared (Sensory, Physical); the band and the test cover these only.
+#> Over these definitions the largest gap (farthest below zero) is -56.0 (Physical) and the smallest (closest to zero) is -29.9 percentage points (Sensory (official)).
+#> ...
+```
+
+`contrast(res, "Physical", "Sensory")` gives the difference, -26.1 points (SE 5.2): the gap is larger under the physical definition. The reference is the same people (those in neither) under both.
+
+For many contested groups at once, where every combination is a definition, use `boundary_check()`, as below.
+
 ## An example: who counts as disabled?
 
 The American Community Survey asks about six kinds of difficulty (hearing, vision, cognitive, ambulatory, self-care, independent living). The Census Bureau counts a person as having a disability if any answer is yes. Other work counts only some. `acs_disability`, shipped with the package, is Maine in 2024, ages 25 to 61. Six yes/no questions give 64 definitions.
@@ -80,6 +99,7 @@ remotes::install_github("Maljahmi/whocounts")
 
 | Function | What it gives |
 |:--|:--|
+| `compare_definitions()` | Two or three whole definitions you already have: each gap and the difference between them |
 | `boundary_check()` | The gap and standard error under every definition, with the covariance across them |
 | `border_report()` | One call: the main results as plain sentences and a table, optionally written to a `.md` file |
 | `summary()`, `plot()` | The range, the joint band, the border test; a specification curve |

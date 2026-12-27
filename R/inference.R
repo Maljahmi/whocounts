@@ -132,7 +132,9 @@ confint.boundary_check <- function(object, parm, level = 0.95, joint = !is.null(
     row_of(object, vapply(parm, function(d) def_index(object, d), numeric(1), USE.NAMES = FALSE))
   }
   crit <- if (joint) joint_crit(object, level) else crit_value(level, def_df(object)[i])
-  out <- data.frame(code = r$code[i], name = r$name[i], gap = r$gap[i],
+  # the stored name is NA for an unnamed definition; the official one shows as "official"
+  nm <- ifelse(is.na(r$name) & r$official, "official", r$name)
+  out <- data.frame(code = r$code[i], name = nm[i], gap = r$gap[i],
                     low = r$gap[i] - crit * r$se[i], high = r$gap[i] + crit * r$se[i],
                     stringsAsFactors = FALSE)
   attr(out, "crit") <- one_crit(crit)
@@ -160,10 +162,15 @@ vcov.boundary_check <- function(object, ...) {
 #' if they were independent. `contrast()` uses the estimated covariance.
 #'
 #' @param x A `boundary_check` object.
-#' @param to,from Definitions: a code, a name from `named`, `"official"`, or a
-#'   character vector of the groups switched on (`character(0)` for the core
-#'   alone). `to` can be a list of several. A single string that names both a
-#'   group and a named definition is read as the named definition.
+#' @param to,from Definitions. Each can be given in four ways:
+#'   * a name from `named`, such as `"Wide"`;
+#'   * `"official"`;
+#'   * a code, the number in the `code` column of the results (a single number);
+#'   * a character vector of the groups switched on, such as
+#'     `c("Delta", "Hills")` (`character(0)` for the core alone).
+#'
+#'   `to` can be a list of several. A single string that names both a group and
+#'   a named definition is read as the named definition.
 #' @param level Confidence level for the interval.
 #' @return A data frame with one row per pair: `from`, `to`, `diff` (gap of
 #'   `to` minus gap of `from`), `se`, `t`, `p`, `low`, `high`, and `corr`, the
@@ -178,8 +185,15 @@ vcov.boundary_check <- function(object, ...) {
 #' res <- boundary_check(d, "logwage", contested, official = c("Delta", "Hills"),
 #'                       reference = "white", core = "core", fe = "year",
 #'                       weights = "weight", strata = "stratum",
-#'                       cluster = "household", verbose = FALSE)
+#'                       cluster = "household", named = list(Wide = contested),
+#'                       verbose = FALSE)
 #' contrast(res, to = list(contested, c("Delta", "Hills", "Islands")))
+#'
+#' # the four ways to name a definition
+#' contrast(res, to = "Wide")                              # a name
+#' contrast(res, to = "Wide", from = "official")           # "official"
+#' contrast(res, to = 31, from = 3)                        # codes
+#' contrast(res, to = contested, from = c("Delta", "Hills"))  # vectors of groups
 #' @export
 contrast <- function(x, to, from = "official", level = 0.95) {
   if (!inherits(x, "boundary_check")) stop("`x` must come from boundary_check().", call. = FALSE)

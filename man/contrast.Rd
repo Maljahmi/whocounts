@@ -9,10 +9,17 @@ contrast(x, to, from = "official", level = 0.95)
 \arguments{
 \item{x}{A \code{boundary_check} object.}
 
-\item{to, from}{Definitions: a code, a name from \code{named}, \code{"official"}, or a
-character vector of the groups switched on (\code{character(0)} for the core
-alone). \code{to} can be a list of several. A single string that names both a
-group and a named definition is read as the named definition.}
+\item{to, from}{Definitions. Each can be given in four ways:
+\itemize{
+\item a name from \code{named}, such as \code{"Wide"};
+\item \code{"official"};
+\item a code, the number in the \code{code} column of the results (a single number);
+\item a character vector of the groups switched on, such as
+\code{c("Delta", "Hills")} (\code{character(0)} for the core alone).
+}
+
+\code{to} can be a list of several. A single string that names both a group and
+a named definition is read as the named definition.}
 
 \item{level}{Confidence level for the interval.}
 }
@@ -38,6 +45,13 @@ d$core <- in_any(d, c("origin1", "origin2"), "Coast")
 res <- boundary_check(d, "logwage", contested, official = c("Delta", "Hills"),
                       reference = "white", core = "core", fe = "year",
                       weights = "weight", strata = "stratum",
-                      cluster = "household", verbose = FALSE)
+                      cluster = "household", named = list(Wide = contested),
+                      verbose = FALSE)
 contrast(res, to = list(contested, c("Delta", "Hills", "Islands")))
+
+# the four ways to name a definition
+contrast(res, to = "Wide")                              # a name
+contrast(res, to = "Wide", from = "official")           # "official"
+contrast(res, to = 31, from = 3)                        # codes
+contrast(res, to = contested, from = c("Delta", "Hills"))  # vectors of groups
 }

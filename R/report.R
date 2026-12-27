@@ -65,6 +65,7 @@ border_report <- function(x, scale = 1, digits = 2, unit = NULL, group_labels = 
     if (!dir.exists(dirname(file))) stop("The folder for `file` does not exist.", call. = FALSE)
   }
 
+  if (is.null(group_labels) && !is.null(x$compare)) group_labels <- x$compare$labels
   level <- 0.95
   r <- x$results
   o <- which(r$official)
@@ -88,16 +89,20 @@ border_report <- function(x, scale = 1, digits = 2, unit = NULL, group_labels = 
 
   if (est[o]) {
     off <- c(if (isTRUE(x$spec$has_core)) "core", x$official)
-    add("The official definition (", if (length(off)) relabel(paste(off, collapse = " + ")) else "no groups",
-        ") gives a gap of ",
+    off_text <- if (!is.null(x$compare)) names(x$compare$definitions)[1] else
+      if (length(off)) relabel(paste(off, collapse = " + ")) else "no groups"
+    add("The official definition (", off_text, ") gives a gap of ",
         fmt(r$gap[o]), u, " (SE ", fmt(r$se[o]), "; ", 100 * level, "% interval ",
         formatC(tab$low[1], format = "f", digits = digits), " to ",
         formatC(tab$high[1], format = "f", digits = digits), ").")
   } else {
     add("The official definition could not be estimated (empty category or reference).")
   }
-  add("The gap was estimated under ", fmt_int(n_est), " of ", fmt_int(n_poss), " possible definitions.")
-  if (restricted)
+  if (!is.null(x$compare)) {
+    add("The ", length(x$compare$definitions), " definitions you supplied were compared (",
+        paste(names(x$compare$definitions), collapse = ", "), "); the band and the test cover these only.")
+  } else add("The gap was estimated under ", fmt_int(n_est), " of ", fmt_int(n_poss), " possible definitions.")
+  if (restricted && is.null(x$compare))
     add("The result is restricted to ", fmt_int(nrow(r)), " of them by keep_definitions(); counts, the band and the test cover these only.")
   if (nrow(r) > n_est)
     add(fmt_int(nrow(r) - n_est), " could not be estimated (empty category or reference).")
@@ -137,7 +142,7 @@ border_report <- function(x, scale = 1, digits = 2, unit = NULL, group_labels = 
     if (!is.null(b))
       add("Border test: the largest difference from the official definition is ", fmt(b$diff), u,
           " (SE ", fmt(b$se), ") for ", def_name(b$code), "; joint ", fmt_p(b$p), " over ",
-          fmt_int(b$n), " definitions.")
+          fmt_int(b$n), if (b$n == 1) " definition." else " definitions.")
     if (!is.null(x$vcov) && est[o]) {
       fr <- border_fragility(x, level)
       if (is.finite(fr$moved)) {

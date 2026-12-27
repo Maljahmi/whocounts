@@ -65,7 +65,10 @@ every definition. \code{NULL} (the default) means no core.}
 fixed effects, such as survey year. The gap then compares the category
 and the reference within fixed-effect cells.}
 
-\item{weights}{Name of the weight column. \code{NULL} gives every row weight 1.}
+\item{weights}{Name of the weight column. \code{NULL} gives every row weight 1
+(an unweighted analysis). \code{strata} and \code{cluster} still apply with
+\code{weights = NULL}, as in a survey whose published design variables are
+used without weights; see the last example.}
 
 \item{strata, cluster}{Names of the stratum and cluster (primary sampling
 unit) columns. \code{NULL} means a single stratum, or each row its own
@@ -312,6 +315,12 @@ res <- boundary_check(d, outcome = "logwage", groups = contested,
                       named = list(Wide = contested), label = "Coastal")
 res
 summary(res)
+
+# Unweighted, but with the design: strata and clusters work with weights = NULL
+boundary_check(d, outcome = "logwage", groups = contested,
+               official = c("Delta", "Hills"), reference = "white",
+               core = "core", strata = "stratum", cluster = "household",
+               verbose = FALSE)
 }
 \references{
 Korn, E. L., and Graubard, B. I. (1999). \emph{Analysis of

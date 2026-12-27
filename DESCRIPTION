@@ -1,6 +1,6 @@
 Package: whocounts
 Title: Test Whether a Finding Depends on Who Counts in a Group
-Version: 0.6.0
+Version: 0.7.0
 Authors@R:
     person("Mohamed", "Aljahmi", email = "maljahmi00@gmail.com",
            role = c("aut", "cre"))

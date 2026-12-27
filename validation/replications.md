@@ -1,11 +1,12 @@
-# Replications of two published results
+# Replications of three published results
 
-Two published results were rebuilt from public files and then run through whocounts. In each case the target was written down from the paper before any data file was opened (the files are `replicate_disability_nhis.R`, `replicate_evangelical_gss.R`). No filter, weight or code was changed to move a result toward its target. Data are not shipped with the package; the scripts read file locations from environment variables (see each header).
+Three published results were rebuilt from public files and then run through whocounts. In each case the target was written down from the paper before any data row was read (for the long COVID replication the targets and definitions were set before the files were downloaded, and the variable coding was recorded after reading the Census data dictionary but before any regression) (the files are `replicate_disability_nhis.R`, `replicate_evangelical_gss.R`, `replicate_longcovid_pulse.R`). No filter, weight or code was changed to move a result toward its target. Data are not shipped with the package; the scripts read file locations from environment variables (see each header).
 
 | Paper | Target | Match verdict |
 |---|---|---|
 | Weeks, Dahlhamer, Madans and Maitland (2021), National Health Statistics Reports No. 161 | Table 4 sample and overlap cells, then the percentages employed | Not matched: sample 0.3% over the report's; the package version is run on that close rebuild and labeled as such |
 | Burge and Lewis (2018), *Politics and Religion*, with the corrigendum | GSS 2016 difference in mean party identification, 0.26 | Approximate: 0.28 from the authors' own method on the current GSS file |
+| Blanchflower and Bryson (2023), *PLOS ONE* | Table 5, "Combination (OLS)", long COVID now, 1.6261 on N = 398,246 | Approximate: 1.6256 on N = 397,676 (570 fewer rows); the count of people with long COVID now is exactly the paper's 29,839 |
 
 ## A. Disability, two official definitions (NHIS 2011 and 2012)
 
@@ -80,6 +81,52 @@ Groups: disabled under both definitions (core, 1,601), ACS only (2,136), Washing
 
 **File used.** `https://gss.norc.org/content/dam/gss/get-the-data/documents/stata/2016_stata.zip`, 1,137,098 bytes (GSS2016.dta, 4,647,605 bytes unzipped; 2,867 respondents), in the folder named by `GSS_DATA`. The authors' code files were read from raw.githubusercontent.com and kept in the folder named by `BURGE_CODE` (not part of the package).
 
+## C. Long COVID and a negative-affect score (Household Pulse, weeks 46 to 53)
+
+**Question.** How much higher is a four-item negative-affect score (anxious, worried, little interest, down; each 1 to 4, summed 4 to 16) for people with long COVID now, compared with people who never had COVID?
+
+**Source.** Blanchflower and Bryson (2023), "Long COVID in the United States", PLOS ONE, doi 10.1371/journal.pone.0292672 (open access, PMC10621843). Table 5, last column ("Combination (OLS)"). One regression with three dummies at once (short COVID; long COVID, not now; long COVID now), reference never had COVID, plus male, in paid work, age bands, education, race, state and week of interview. Unweighted.
+
+**Target against ours (`lm`, as published).**
+
+| | Paper | Ours |
+|---|---|---|
+| Short COVID | -0.5609 (t 48.09) | -0.5644 (t -48.32) |
+| Long COVID, not now | 0.5691 (t 26.13) | 0.5684 (t 26.09) |
+| Long COVID now | 1.6261 (t 76.76) | 1.6256 (t 76.52) |
+| Male | -0.4515 | -0.4506 |
+| In paid work | -0.6001 | -0.6011 |
+| N | 398,246 | 397,676 |
+| Adjusted R2 | 0.1227 | 0.1229 |
+| Mean of the outcome | 7.15 | 7.15 |
+| Unweighted cases with long COVID now, before dropping incomplete rows (26,699 are in the regression) | 29,839 (text) | 29,839 |
+| Unweighted cases with long COVID (now or not), before dropping incomplete rows | 59,505 (text) | 59,505 with `LONGCOVID` = 1; 59,357 of them also answer whether symptoms are present now (148 do not) |
+
+**Verdict: approximate.** The coefficients agree to within 0.004 and the count of people with long COVID now (29,839, over all rows before dropping incomplete ones) is exactly the paper's and so is the count with long COVID at all (59,505), but N is 570 rows (0.14%) below the paper's, so this is not an exact match. The difference was not chased: no filter, weight or code was changed to move N toward the published figure. The paper's data were the eight weekly files at www2.census.gov/programs-surveys/demo/datasets/hhp (weeks 46 to 53, 461,550 rows here); how it treated missing answers is not fully stated, and the controls were coded from the Census data dictionary as described in the script header (age bands from 2022 minus birth year, race with white Hispanic as the reference, which the paper's table notes imply).
+
+**What the package version is, and is not.** The package compares each definition with the reference in its own regression, so it is a different estimate from the paper's single model with all three dummies, and the two are not meant to be equal. Definitions: *Current* (long COVID now; official) and *Ever* (long COVID now or not now); Current is inside Ever. Two choices of reference are both reported, and the package does not say which is right: people who had COVID but never long symptoms ("short COVID") are left out of the reference (*main*), or they are in it (*incl*). Controls as above. Gap = difference in the 4 to 16 score, adjusted.
+
+| Reference | Weights | Rows | Current gap (SE) | Ever gap (SE) | Ever minus Current (SE) |
+|---|---|---|---|---|---|
+| Never only (short left out) | none | 267,449 | 1.602 (0.024) | 1.094 (0.018) | -0.508 (0.015) |
+| Never only | person weight | 267,449 | 1.751 (0.052) | 1.141 (0.039) | -0.610 (0.034) |
+| Never only | 80 replicate weights | 267,449 | 1.751 (0.052) | 1.141 (0.040) | -0.610 (0.034) |
+| Never plus short | none | 397,676 | 1.841 (0.024) | 1.334 (0.017) | -0.506 (0.016) |
+| Never plus short | person weight | 397,676 | 1.997 (0.050) | 1.386 (0.037) | -0.611 (0.034) |
+| Never plus short | 80 replicate weights | 397,676 | 1.997 (0.053) | 1.386 (0.039) | -0.611 (0.033) |
+
+The person-weight rows use the weights alone, with no strata or clusters (the public file has none), so their standard errors are not the Census Bureau's method; the replicate-weight rows are. The two sets of standard errors differ little here: for the gaps, 0.3% to 1.0% larger with replicate weights when short COVID is left out and 6% to 7% larger when it is in the reference, and 2% to 3% smaller for the difference.
+
+**Weeks 49 to 53, three definitions.** The question whether long-term symptoms reduce the ability to carry out day-to-day activities (`SYMPTMIMPCT`) was asked only from week 49, as the paper says. In those five weeks (293,619 rows in all; the estimates use 161,958 rows in the main run and 253,783 with short COVID in the reference; the paper gives 288,951 for these weeks) a third definition, *Limiting* (long COVID now and reduces activities "a lot"; 3,581 people in the main run, the 31 people with long COVID now and no answer to the question left out (9 of them otherwise complete)), sits inside Current. Gap against never had COVID: Current 1.585, Ever 1.086, Limiting 3.405 (unweighted, main reference); with the person weight 1.759, 1.154 and 3.506; Limiting minus Current 1.82 (SE 0.056) unweighted and 1.75 (SE 0.094) with replicate weights. Never plus short in the reference: 1.844, 1.344 and 3.671 unweighted; 2.017, 1.408 and 3.768 weighted.
+
+**Weights.** The files contain `PWEIGHT` and 80 replicate weights `PWEIGHT1` to `PWEIGHT80` (separate `repwgt` file in each zip). The Census Bureau's Source and Accuracy statement (Phase 3.6, week 49, pp. 12 to 13, https://www2.census.gov/programs-surveys/demo/technical-documentation/hhp/Phase3-6_Source_and_Accuracy_Week49.pdf) says: "The Census Bureau uses successive difference replication to estimate the standard errors", with variance 4/80 times the sum over the 80 replicates of the squared difference from the full-sample estimate (Judkins 1990); that is `rep_type = "sdr"`, the package default scale 4/80, centered at the full-sample estimate (`mse`). For pooled weeks it says to divide the unit-level weights, full and replicate, by the number of weeks combined; that is a constant rescale, which leaves regression coefficients and the replicate variance of coefficients unchanged, so the weights were used as released. Only the main-reference weeks 49 to 53 row has a replicate-weight run in the three-definition table. The paper does not use weights in Table 5. The same statement gives the unit response rate for week 49 as 4.7%. The weights include a nonresponse adjustment, but with a 4.7% response rate, bias from nonresponse may remain.
+
+**Independent check.** Run separately from the shipped script (the script itself repeats only the unweighted Current check by `lm()`). For the Current gap, the Ever gap and their difference (never-only reference, person weights), `survey::svrepdesign(type = "other", scale = 4/80, rscales = 1, mse = TRUE)` with `withReplicates()` gives 1.7513 (SE 0.05202), 1.1413 (SE 0.03953) and -0.6100 (SE 0.03350), the same as the package to the printed digits (SE 0.052015, 0.039532, 0.033504). The unweighted gaps equal `lm()` on the same rows (1.60170 and 1.09392).
+
+**Cost.** On 397,676 rows with 83 control columns (state, week, age, education, race, male, work) the package took 19.6 seconds unweighted, 20.2 seconds with the person weight and 549 seconds with 80 replicate weights (267,449 rows: 12.3, 12.0 and 341 seconds). Peak memory was 1.7, 1.9 and 2.4 GB of working set (R heap 1.7, 2.0, 2.9 GB). Version 0.7.0, one R process, no parallel workers, on a laptop with other programs open.
+
+**Files.** The eight `HPS_Week46_PUF_CSV.zip` to `HPS_Week53_PUF_CSV.zip` files (67.8, 62.9, 50.6, 55.4, 45.7, 66.8, 77.0 and 74.6 MB; 501.0 MB, 477.8 MiB, in all) from www2.census.gov/programs-surveys/demo/datasets/hhp/2022/wk46 to wk51 and .../2023/wk52, wk53, in the folder named by `HPS_DATA`. Run `HPS_DATA=<folder> Rscript validation/replicate_longcovid_pulse.R` from the package folder (add `HPS_REPS=1` for the replicate-weight rows, which need about 2.5 GB of memory and 6 to 9 minutes each). Output: `validation/replicate_longcovid_pulse.csv` and `validation/replicate_longcovid_pulse_limiting.csv`.
+
 ## Not done in this report
 
-- Long COVID (Blanchflower and Bryson 2023) and the STEM feasibility check (Speer 2020) have not been started. For long COVID, the Household Pulse files are not downloaded yet; the paper's Table 5 uses weeks 46 to 53 (June 2022 to January 2023), unweighted, and the CSV zips for those eight weeks on www2.census.gov total about 478 MB (65, 60, 48, 53, 44, 64, 73 and 71 MB).
+- The STEM occupations check (Speer 2020) was assessed for feasibility only and has not been run.

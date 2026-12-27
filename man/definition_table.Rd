@@ -21,7 +21,9 @@ by those in \code{named}, or \code{"all"} for every definition, ordered by code.
 \item{scale}{Multiply gaps, standard errors, and intervals by this, for
 example \code{100} for log points.}
 
-\item{digits}{Decimal places.}
+\item{digits}{Decimal places. \code{Inf} or \code{NULL} returns the numbers unrounded
+(\code{moved_pct} too); the markdown and LaTeX tables then print 15 significant
+digits.}
 
 \item{format}{\code{"data.frame"}, \code{"markdown"}, or \code{"latex"}.}
 }

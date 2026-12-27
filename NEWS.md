@@ -1,3 +1,16 @@
+# whocounts 0.7.0
+
+Estimates, standard errors and degrees of freedom of existing calls are unchanged.
+
+- New `compare_definitions(data, outcome, definitions, reference = NULL, ...)`: for two or three whole definitions you already have (TRUE/FALSE columns, the first official). It builds the cells they cut the sample into (in both, in the first only, in the second only; with three definitions, seven cells), runs `boundary_check()` with those as the groups and a fixed reference of people in none of them (a `reference` you give is not held fixed unless you set `fixed_reference = TRUE`), and returns the result restricted to the supplied definitions, so `contrast()`, `border_report()`, `plot()` and `definition_table()` work on it. It prints one line with the size of every cell; empty cells (one definition inside another) are left out; identical definitions, a missing value in a definition column (error with the count, except in rows left out by `subset`), or a definition with no rows are errors. On the NHIS and GSS replications in `validation/replications.md` it gives the same difference and standard error as the hand-built groups (-0.068362, SE 0.008303; 0.2784093, SE 0.0662175).
+- `border_report()` on a `compare_definitions()` result names the supplied definitions, not the cells.
+- `?boundary_check` says that `strata` and `cluster` work with `weights = NULL`, with an example. `?contrast` lists the four ways to give a definition (a name, `"official"`, a code, a vector of groups), with an example of each.
+- `confint()` (and so `tidy_boundary()`'s intervals) shows the official definition as `"official"` in its `name` column when it has no name. The stored `results$name` is still `NA` for an unnamed definition, so code that tests it is not affected.
+- `definition_table(digits = Inf)` or `digits = NULL` returns the numbers unrounded.
+- The README leads with a short section for the case of two definitions you already have.
+- `border_report()` says "over 1 definition" (not "1 definitions") when the border test covers one definition.
+- `validation/replications.md` has a third replication, long COVID and a negative-affect score in the Household Pulse Survey (Blanchflower and Bryson 2023; verdict approximate), with `validation/replicate_longcovid_pulse.R`. `validation/README.md` gives timings with and without replicate weights on about 400,000 rows. `vignette("by-field")` has a long COVID entry.
+
 # whocounts 0.6.0
 
 - The package was called boundaryrobust before this version. Only the package name changed (library calls, `vignette("whocounts")`, `citation("whocounts")`, and the options `whocounts.block_rows` and `whocounts.chunk_defs`); all function and class names are as before. Earlier entries below keep the old name.

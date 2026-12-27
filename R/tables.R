@@ -92,7 +92,9 @@ glance.boundary_check <- function(x, ...) {
 #'   by those in `named`, or `"all"` for every definition, ordered by code.
 #' @param scale Multiply gaps, standard errors, and intervals by this, for
 #'   example `100` for log points.
-#' @param digits Decimal places.
+#' @param digits Decimal places. `Inf` or `NULL` returns the numbers unrounded
+#'   (`moved_pct` too); the markdown and LaTeX tables then print 15 significant
+#'   digits.
 #' @param format `"data.frame"`, `"markdown"`, or `"latex"`.
 #' @return For `"data.frame"`, a data frame with `definition`, `gap`, `se`,
 #'   `low`, `high`, and `moved_pct` (one decimal place). For `"markdown"` and
@@ -118,6 +120,9 @@ definition_table <- function(x, which = c("named", "all"), scale = 1, digits = 2
   if (!inherits(x, "boundary_check")) stop("`x` must come from boundary_check().", call. = FALSE)
   which <- match.arg(which)
   format <- match.arg(format)
+  if (is.null(digits)) digits <- Inf
+  if (!is.numeric(digits) || length(digits) != 1 || is.na(digits) || digits < 0)
+    stop("`digits` must be a non-negative number, Inf or NULL.", call. = FALSE)
   r <- x$results
   codes <- if (which == "all") r$code else
     unique(c(def_code(x$official, x$groups), vapply(x$named, def_code, numeric(1), groups = x$groups)))
@@ -127,10 +132,12 @@ definition_table <- function(x, which = c("named", "all"), scale = 1, digits = 2
                     gap = round(scale * r$gap[i], digits), se = round(scale * r$se[i], digits),
                     low = round(scale * (r$gap[i] - crit * r$se[i]), digits),
                     high = round(scale * (r$gap[i] + crit * r$se[i]), digits),
-                    moved_pct = round(100 * r$moved[i], 1), stringsAsFactors = FALSE)
+                    moved_pct = round(100 * r$moved[i], min(1, digits)), stringsAsFactors = FALSE)
   if (format == "data.frame") return(out)
 
-  num <- function(v, d = digits) ifelse(is.na(v), "--", formatC(v, digits = d, format = "f"))
+  num <- function(v, d = digits)
+    ifelse(is.na(v), "--", if (is.finite(d)) formatC(v, digits = d, format = "f") else
+      vapply(v, base::format, "", digits = 15))
   ci <- ifelse(is.na(out$low), "--", sprintf("[%s, %s]", num(out$low), num(out$high)))
   cells <- cbind(out$definition, num(out$gap), num(out$se), ci, num(out$moved_pct, 1))
   head <- c("Definition", "Gap", "SE", "95% CI", "People moved (%)")

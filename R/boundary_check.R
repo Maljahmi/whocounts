@@ -158,7 +158,10 @@
 #' @param fe Name of a column (or several, which are interacted) defining
 #'   fixed effects, such as survey year. The gap then compares the category
 #'   and the reference within fixed-effect cells.
-#' @param weights Name of the weight column. `NULL` gives every row weight 1.
+#' @param weights Name of the weight column. `NULL` gives every row weight 1
+#'   (an unweighted analysis). `strata` and `cluster` still apply with
+#'   `weights = NULL`, as in a survey whose published design variables are
+#'   used without weights; see the last example.
 #' @param strata,cluster Names of the stratum and cluster (primary sampling
 #'   unit) columns. `NULL` means a single stratum, or each row its own
 #'   cluster.
@@ -250,6 +253,12 @@
 #'                       named = list(Wide = contested), label = "Coastal")
 #' res
 #' summary(res)
+#'
+#' # Unweighted, but with the design: strata and clusters work with weights = NULL
+#' boundary_check(d, outcome = "logwage", groups = contested,
+#'                official = c("Delta", "Hills"), reference = "white",
+#'                core = "core", strata = "stratum", cluster = "household",
+#'                verbose = FALSE)
 #' @export
 boundary_check <- function(data = NULL, outcome, groups, official, reference = NULL, core = NULL,
                            controls = NULL, fe = NULL, weights = NULL,

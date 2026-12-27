@@ -10,6 +10,7 @@ reference:
 - title: Estimate every definition
   contents:
   - boundary_check
+  - compare_definitions
   - in_any
 - title: Report the results
   contents:
